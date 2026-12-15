@@ -1,0 +1,3810 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lampang Chill & Dine | ลำปาง พักชิลล์ & อิ่มอร่อย</title>
+  
+  <!-- Google Fonts: Prompt & Sarabun สำหรับภาษาไทยที่อ่านง่ายและสวยงาม -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- ตั้งค่า Tailwind Custom Colors & Fonts -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+          },
+          colors: {
+            pastel: {
+              50: '#F4F9FD',   // ขาวอมฟ้าอ่อนมาก (พื้นหลังหลัก)
+              100: '#E6F2FA',  // ฟ้าพาสเทลอ่อน (พื้นหลังการ์ด/ไฮไลท์)
+              200: '#CBE4F6',  // ฟ้าพาสเทลกลาง (เส้นขอบ/ปุ่มรอง)
+              300: '#A1D0F0',  // ฟ้าพาสเทลสดใส
+              400: '#6FB6E6',  // ฟ้าพาสเทลเข้มขึ้น
+              500: '#4299D6',  // ฟ้าหลัก (Primary Action)
+              600: '#2B7CB8',  // ฟ้าเข้มสำหรับ Hover
+              700: '#216194',
+              800: '#1D4F78',
+              900: '#193E5E',  // น้ำเงินเข้มสำหรับตัวอักษรหลัก
+            }
+          },
+          boxShadow: {
+            'soft': '0 10px 30px -5px rgba(66, 153, 214, 0.08)',
+            'soft-hover': '0 20px 35px -5px rgba(66, 153, 214, 0.16)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* สไตล์เสริมสำหรับความนุ่มนวลและ Scrollbar */
+    body {
+      background-color: #F4F9FD;
+      color: #193E5E;
+      scroll-behavior: smooth;
+    }
+
+    /* ซ่อน Scrollbar ของแถบตัวกรองแนวนอนบนมือถือแต่ยังเลื่อนได้ */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* แอนิเมชันสำหรับ Modal */
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-modal {
+      animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* แอนิเมชันหัวใจเด้งเมื่อกดถูกใจ */
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+    .heart-pop {
+      animation: heartPop 0.3s ease-in-out;
+    }
+
+    /* รอยปรุของบัตรคิวดิจิทัล */
+    .ticket-perforation {
+      background-image: radial-gradient(circle at 0 50%, transparent 10px, #ffffff 11px),
+                        radial-gradient(circle at 100% 50%, transparent 10px, #ffffff 11px);
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-pastel-200 selection:text-pastel-900">
+
+  <!-- ==================== 1. HEADER / NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-pastel-100 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
+      
+      <!-- โลโก้เว็บไซต์ -->
+      <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-pastel-200 to-pastel-500 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+          <i data-lucide="coffee" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+        </div>
+        <div>
+          <span class="block font-bold text-base sm:text-xl tracking-tight text-pastel-900 leading-none">
+            Lampang <span class="text-pastel-500">Chill & Dine</span>
+          </span>
+          <span class="text-[11px] sm:text-xs text-slate-400 font-normal">ลำปาง พักชิลล์ & อิ่มอร่อย</span>
+        </div>
+      </a>
+
+      <!-- ปุ่ม Action ด้านขวา -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- ป้ายสถานะการเชื่อมต่อ Firebase -->
+        <div id="firebase-status-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-medium bg-pastel-50 border border-pastel-200 text-pastel-700" title="สถานะการเชื่อมต่อฐานข้อมูล Firebase">
+          <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="firebase-status-text">กำลังเชื่อมฐานข้อมูล...</span>
+        </div>
+
+        <!-- ปุ่มคิวของฉัน (My Bookings) -->
+        <button 
+          onclick="openMyBookingsModal()"
+          class="relative flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl text-xs sm:text-sm font-medium bg-sky-50 text-pastel-700 hover:bg-pastel-100 border border-pastel-200/80 transition-all"
+          title="รายการจองคิวของฉัน"
+        >
+          <i data-lucide="ticket" class="w-4 h-4 text-pastel-500"></i>
+          <span class="hidden md:inline">คิวของฉัน</span>
+          <span id="bookings-count" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-semibold rounded-full bg-pastel-600 text-white">
+            0
+          </span>
+        </button>
+
+        <!-- ปุ่มดูรายการโปรด (Saved Favorites) -->
+        <button 
+          id="btn-favorites-view"
+          onclick="toggleFavoritesFilter()"
+          class="relative flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl text-xs sm:text-sm font-medium bg-pastel-50 text-pastel-700 hover:bg-pastel-100 border border-pastel-200/70 transition-all"
+          title="ร้านที่บันทึกไว้"
+        >
+          <i data-lucide="heart" id="nav-heart-icon" class="w-4 h-4 text-rose-400 transition-colors"></i>
+          <span class="hidden lg:inline">รายการโปรด</span>
+          <span id="favorites-count" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-semibold rounded-full bg-pastel-500 text-white">
+            0
+          </span>
+        </button>
+
+        <!-- ปุ่มเพิ่มร้านแนะนำ (Add Place Modal Trigger) -->
+        <button 
+          onclick="openAddPlaceModal()"
+          class="flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl text-xs sm:text-sm font-medium bg-pastel-500 hover:bg-pastel-600 text-white shadow-sm hover:shadow transition-all active:scale-95"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">แนะนำร้าน</span>
+        </button>
+
+        <!-- ปุ่มเข้าสู่ระบบหลังบ้าน Admin / สลับไปหน้า Admin Dashboard -->
+        <button 
+          id="btn-admin-entry"
+          onclick="handleAdminNavClick()"
+          class="flex items-center gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-2xl text-xs sm:text-sm font-medium bg-pastel-900 hover:bg-pastel-800 text-white shadow-sm transition-all active:scale-95"
+          title="ระบบจัดการหลังบ้าน Admin"
+        >
+          <i data-lucide="shield-check" class="w-4 h-4 text-pastel-300"></i>
+          <span id="btn-admin-entry-text" class="hidden sm:inline">Admin</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==================== ADMIN DASHBOARD VIEW (แสดงเมื่อล็อกอิน Admin) ==================== -->
+  <section id="admin-dashboard-section" class="hidden max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+    <!-- แถบหัวข้อ Admin Dashboard -->
+    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-pastel-100 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pastel-500 to-pastel-800 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-bold text-pastel-900">ระบบจัดการหลังบ้าน (Admin Dashboard)</h1>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">Admin Mode</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500">จัดการข้อมูลร้านค้า คาเฟ่ และสถานะคิวลูกค้าแบบ Real-time บน Firebase (<span class="font-medium text-pastel-700">dearminemin</span>)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button 
+          onclick="switchToFrontendView()"
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium bg-pastel-50 hover:bg-pastel-100 text-pastel-700 border border-pastel-200 transition-colors"
+        >
+          <i data-lucide="eye" class="w-4 h-4"></i>
+          <span>ดูหน้าเว็บไซต์</span>
+        </button>
+        <button 
+          onclick="logoutAdmin()"
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-colors"
+        >
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>ออกจากระบบ Admin</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- แถบเมนู 3 แท็บหลักของ Admin -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-6 bg-white p-2 rounded-2xl border border-pastel-100 shadow-soft w-fit">
+      <button 
+        id="admin-tab-btn-overview"
+        onclick="switchAdminTab('overview')"
+        class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-pastel-500 text-white shadow-sm transition-all whitespace-nowrap"
+      >
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>ภาพรวมสถิติ (Overview)</span>
+      </button>
+      <button 
+        id="admin-tab-btn-shops"
+        onclick="switchAdminTab('shops')"
+        class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-pastel-50 transition-all whitespace-nowrap"
+      >
+        <i data-lucide="store" class="w-4 h-4"></i>
+        <span>จัดการร้านค้า (<span id="admin-tab-shops-count">0</span>)</span>
+      </button>
+      <button 
+        id="admin-tab-btn-bookings"
+        onclick="switchAdminTab('bookings')"
+        class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-pastel-50 transition-all whitespace-nowrap"
+      >
+        <i data-lucide="ticket" class="w-4 h-4"></i>
+        <span>จัดการคิวลูกค้า (<span id="admin-tab-bookings-count">0</span>)</span>
+      </button>
+    </div>
+
+    <!-- แท็บที่ 1: ภาพรวมสถิติ (OVERVIEW) -->
+    <div id="admin-tab-overview" class="space-y-6">
+      <!-- การ์ดตัวเลขสถิติ 4 ช่อง -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div class="bg-white rounded-3xl p-5 border border-pastel-100 shadow-soft flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400 mb-1">ร้านค้า & คาเฟ่ทั้งหมด</p>
+            <h3 id="stat-total-shops" class="text-3xl font-bold text-pastel-900">0</h3>
+            <span class="text-[11px] text-pastel-600 mt-1 inline-block">พิกัดในจังหวัดลำปาง</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-pastel-100 text-pastel-600 flex items-center justify-center">
+            <i data-lucide="store" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-pastel-100 shadow-soft flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400 mb-1">ร้านที่เปิดรับจองคิว</p>
+            <h3 id="stat-queue-shops" class="text-3xl font-bold text-emerald-600">0</h3>
+            <span class="text-[11px] text-emerald-600 mt-1 inline-block">พร้อมรับการจองออนไลน์</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
+            <i data-lucide="calendar-check" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-pastel-100 shadow-soft flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400 mb-1">คิวที่รอรับบริการ / เรียกคิว</p>
+            <h3 id="stat-active-bookings" class="text-3xl font-bold text-amber-600">0</h3>
+            <span class="text-[11px] text-amber-600 mt-1 inline-block">คิวที่กำลังดำเนินการ</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center">
+            <i data-lucide="clock" class="w-6 h-6"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-pastel-100 shadow-soft flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-400 mb-1">คิวที่เสร็จสิ้นแล้ว</p>
+            <h3 id="stat-completed-bookings" class="text-3xl font-bold text-sky-600">0</h3>
+            <span class="text-[11px] text-sky-600 mt-1 inline-block">ให้บริการเรียบร้อย</span>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center">
+            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- กราฟแท่งสรุปตามหมวดหมู่ และ สรุปตามอำเภอ -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl p-6 border border-pastel-100 shadow-soft">
+          <h3 class="font-bold text-pastel-900 text-base mb-4 flex items-center gap-2">
+            <i data-lucide="pie-chart" class="w-5 h-5 text-pastel-500"></i>
+            <span>สัดส่วนร้านค้าแยกตามหมวดหมู่</span>
+          </h3>
+          <div id="admin-category-chart" class="space-y-3.5">
+            <!-- Render via JS -->
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 border border-pastel-100 shadow-soft">
+          <h3 class="font-bold text-pastel-900 text-base mb-4 flex items-center gap-2">
+            <i data-lucide="map-pin" class="w-5 h-5 text-pastel-500"></i>
+            <span>จำนวนพิกัดแยกตามอำเภอ / โซนในลำปาง</span>
+          </h3>
+          <div id="admin-district-chart" class="space-y-3.5">
+            <!-- Render via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บที่ 2: จัดการร้านค้า (MANAGE SHOPS) -->
+    <div id="admin-tab-shops" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-pastel-100 shadow-soft">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-pastel-100">
+          <div>
+            <h3 class="font-bold text-pastel-900 text-lg">รายการร้านค้าและคาเฟ่ทั้งหมด</h3>
+            <p class="text-xs text-slate-500">ปรับสวิตช์เปิด-ปิดคิวในตารางหรือแก้ไขข้อมูล แล้วกดปุ่ม <strong class="text-pastel-700">"บันทึกการเปลี่ยนแปลง"</strong> ด้านล่างเพื่ออัปเดตลง Firebase</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button 
+              onclick="seedInitialShopsToFirebase()"
+              class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-semibold bg-pastel-50 hover:bg-pastel-100 text-pastel-700 border border-pastel-200 transition-colors"
+            >
+              <i data-lucide="cloud-upload" class="w-4 h-4 text-pastel-500"></i>
+              <span>ซิงก์ข้อมูลเริ่มต้นขึ้น Firebase</span>
+            </button>
+            <button 
+              onclick="openAdminShopModal(null)"
+              class="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-semibold bg-pastel-500 hover:bg-pastel-600 text-white shadow-sm transition-colors"
+            >
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>เพิ่มร้านค้าใหม่</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ช่องค้นหาร้านในหน้า Admin -->
+        <div class="my-4 flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-pastel-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input 
+              type="text" 
+              id="admin-shop-search"
+              oninput="renderAdminShopsTable()"
+              placeholder="ค้นหาชื่อร้าน, อำเภอ หรือหมวดหมู่..." 
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-pastel-50/70 border border-pastel-200 text-xs sm:text-sm focus:outline-none focus:border-pastel-500 focus:bg-white"
+            >
+          </div>
+        </div>
+
+        <!-- ตารางร้านค้า Responsive -->
+        <div class="overflow-x-auto rounded-2xl border border-pastel-100">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-pastel-50 text-pastel-800 text-xs font-semibold border-b border-pastel-100">
+                <th class="py-3.5 px-4">ร้านค้า / คาเฟ่</th>
+                <th class="py-3.5 px-4">หมวดหมู่</th>
+                <th class="py-3.5 px-4">อำเภอ & ระยะทาง</th>
+                <th class="py-3.5 px-4">ระบบจองคิว</th>
+                <th class="py-3.5 px-4 text-right">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="admin-shops-tbody" class="divide-y divide-pastel-50 text-xs sm:text-sm">
+              <!-- Render via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บที่ 3: จัดการคิวลูกค้า (MANAGE BOOKINGS) -->
+    <div id="admin-tab-bookings" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-pastel-100 shadow-soft">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-pastel-100">
+          <div>
+            <h3 class="font-bold text-pastel-900 text-lg">รายการจองคิวลูกค้าทั้งหมด (Real-time)</h3>
+            <p class="text-xs text-slate-500">เลือกเปลี่ยนสถานะคิวในตาราง แล้วกดปุ่ม <strong class="text-pastel-700">"บันทึกการเปลี่ยนแปลง"</strong> ด้านล่างเพื่อยืนยันลงฐานข้อมูล</p>
+          </div>
+          
+          <!-- ตัวกรองสถานะและค้นหาคิว -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select 
+              id="admin-booking-status-filter"
+              onchange="renderAdminBookingsTable()"
+              class="px-3.5 py-2 rounded-xl bg-pastel-50 border border-pastel-200 text-xs font-medium text-pastel-900 focus:outline-none"
+            >
+              <option value="all">ทุกสถานะคิว</option>
+              <option value="ยืนยันคิวแล้ว">รอเข้ารับบริการ (ยืนยันคิวแล้ว)</option>
+              <option value="เรียกคิวแล้ว">เรียกคิวแล้ว</option>
+              <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+              <option value="ยกเลิก">ยกเลิก</option>
+            </select>
+
+            <input 
+              type="text" 
+              id="admin-booking-search"
+              oninput="renderAdminBookingsTable()"
+              placeholder="ค้นหารหัส LP-xxx, ชื่อร้าน, ลูกค้า..." 
+              class="px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-xs focus:outline-none focus:border-pastel-500 focus:bg-white"
+            >
+          </div>
+        </div>
+
+        <!-- ตารางคิวลูกค้า Responsive -->
+        <div class="overflow-x-auto rounded-2xl border border-pastel-100 mt-4">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-pastel-50 text-pastel-800 text-xs font-semibold border-b border-pastel-100">
+                <th class="py-3.5 px-4">รหัสคิว</th>
+                <th class="py-3.5 px-4">ร้านค้า</th>
+                <th class="py-3.5 px-4">ลูกค้า & เบอร์ติดต่อ</th>
+                <th class="py-3.5 px-4">วัน-เวลา & จำนวน/โซน</th>
+                <th class="py-3.5 px-4">สถานะคิว</th>
+                <th class="py-3.5 px-4 text-right">เปลี่ยนสถานะ / ลบ</th>
+              </tr>
+            </thead>
+            <tbody id="admin-bookings-tbody" class="divide-y divide-pastel-50 text-xs sm:text-sm">
+              <!-- Render via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FRONTEND WRAPPER (หน้าบ้านทั้งหมด) ==================== -->
+  <div id="frontend-wrapper" class="flex-grow flex flex-col">
+
+  <!-- ==================== 2. HERO SECTION & SEARCH BAR ==================== -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-pastel-100/80 via-pastel-50 to-pastel-50 pt-8 pb-10 sm:pt-12 sm:pb-14">
+    <!-- วงกลมตกแต่งพื้นหลังสไตล์พาสเทลมินิมอล -->
+    <div class="absolute -top-24 -left-24 w-72 h-72 bg-pastel-200/40 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-10 -right-20 w-80 h-80 bg-sky-200/30 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <!-- ป้ายกำกับด้านบน -->
+      <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-pastel-200 text-pastel-600 text-xs sm:text-sm font-medium mb-4 shadow-sm">
+        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-pastel-500"></i>
+        <span>คู่มือความอร่อยเมืองเขลางค์นคร • เชื่อมต่อฐานข้อมูล Real-time</span>
+        <button id="sync-seed-btn" onclick="seedInitialShopsToFirebase()" class="hidden ml-1 px-2.5 py-0.5 rounded-full bg-pastel-500 hover:bg-pastel-600 text-white text-xs font-medium transition-colors">
+          ซิงก์ข้อมูลร้านขึ้น Firebase
+        </button>
+      </div>
+
+      <!-- หัวข้อหลัก -->
+      <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-pastel-900 tracking-tight mb-3.5 leading-tight">
+        ค้นหาร้านอร่อย & คาเฟ่บรรยากาศดี<br class="hidden sm:inline">
+        ใน <span class="text-transparent bg-clip-text bg-gradient-to-r from-pastel-500 to-sky-400">จังหวัดลำปาง</span>
+      </h1>
+
+      <p class="text-slate-500 text-sm sm:text-base max-w-2xl mx-auto mb-7 font-body leading-relaxed">
+        รวมพิกัดคาเฟ่สไตล์มินิมอล ข้าวซอยต้นตำรับ ร้านริมเขื่อนกิ่วลม และคาเฟ่วิวภูเขาแจ้ซ้อน พร้อมดูเส้นทางแผนที่และจองคิวล่วงหน้าได้ในคลิกเดียว
+      </p>
+
+      <!-- กล่องค้นหา (Search Bar) -->
+      <div class="max-w-2xl mx-auto">
+        <div class="relative flex items-center bg-white rounded-3xl p-2 shadow-soft border border-pastel-200/80 focus-within:border-pastel-400 focus-within:ring-4 focus-within:ring-pastel-100 transition-all">
+          <div class="pl-3 sm:pl-4 text-pastel-400">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </div>
+          <input 
+            type="text" 
+            id="search-input"
+            oninput="handleSearch(this.value)"
+            placeholder="ค้นหาชื่อร้าน, เมนู (เช่น ข้าวซอย, กาแฟ), หรืออำเภอ..." 
+            class="w-full px-3 sm:px-4 py-2.5 sm:py-3 text-sm sm:text-base text-pastel-900 placeholder-slate-400 bg-transparent focus:outline-none"
+          >
+          <!-- ปุ่มล้างคำค้นหา -->
+          <button 
+            id="clear-search-btn"
+            onclick="clearSearch()"
+            class="hidden p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors mr-1"
+            title="ล้างคำค้นหา"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+          <button 
+            onclick="scrollToResults()"
+            class="px-5 sm:px-7 py-2.5 sm:py-3 rounded-2xl bg-pastel-500 hover:bg-pastel-600 text-white text-sm font-medium transition-colors shrink-0"
+          >
+            ค้นหา
+          </button>
+        </div>
+
+        <!-- คำค้นหายอดนิยม (Quick Tags) -->
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs text-slate-500">
+          <span>ยอดนิยม:</span>
+          <button onclick="quickSearch('ข้าวซอย')" class="px-3 py-1 rounded-full bg-white/80 hover:bg-pastel-100 text-pastel-700 border border-pastel-200/60 transition-colors">🍜 ข้าวซอย</button>
+          <button onclick="quickSearch('กาดกองต้า')" class="px-3 py-1 rounded-full bg-white/80 hover:bg-pastel-100 text-pastel-700 border border-pastel-200/60 transition-colors">🏮 กาดกองต้า</button>
+          <button onclick="quickSearch('แม่เมาะ')" class="px-3 py-1 rounded-full bg-white/80 hover:bg-pastel-100 text-pastel-700 border border-pastel-200/60 transition-colors">⛰️ แม่เมาะ</button>
+          <button onclick="quickSearch('แจ้ซ้อน')" class="px-3 py-1 rounded-full bg-white/80 hover:bg-pastel-100 text-pastel-700 border border-pastel-200/60 transition-colors">♨️ แจ้ซ้อน</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. FILTER SECTION & VIEW SWITCHER ==================== -->
+  <section id="directory-section" class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-2 pb-6">
+    <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-soft border border-pastel-100">
+      
+      <!-- แถวที่ 1: ตัวกรองหมวดหมู่ (Category Filters) + ตัวสลับมุมมอง Grid/Map -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-pastel-50">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0" id="category-filters">
+          <!-- ปุ่มหมวดหมู่จะถูกสร้างและอัปเดตสถานะด้วย JavaScript -->
+        </div>
+
+        <!-- ตัวสลับมุมมอง (Grid View / Interactive Map View) -->
+        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+          <div class="inline-flex p-1 rounded-2xl bg-pastel-50 border border-pastel-200/70">
+            <button 
+              id="view-btn-grid"
+              onclick="switchViewMode('grid')"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-white text-pastel-700 shadow-sm transition-all"
+            >
+              <i data-lucide="layout-grid" class="w-4 h-4 text-pastel-500"></i>
+              <span>แบบการ์ด</span>
+            </button>
+            <button 
+              id="view-btn-map"
+              onclick="switchViewMode('map')"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-500 hover:text-pastel-700 transition-all"
+            >
+              <i data-lucide="map" class="w-4 h-4 text-pastel-500"></i>
+              <span>แผนที่รวมลำปาง</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- แถวที่ 2: ตัวกรองย่าน, ตัวกรองด่วน (เส้นทางไกล / จองคิวได้) & เรียงลำดับ -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Dropdown ย่าน/อำเภอ -->
+          <div class="flex items-center gap-1.5 bg-pastel-50 border border-pastel-200 rounded-xl px-3 py-1.5">
+            <i data-lucide="compass" class="w-4 h-4 text-pastel-500"></i>
+            <select 
+              id="district-select" 
+              onchange="handleDistrictChange(this.value)"
+              class="bg-transparent text-pastel-900 text-xs sm:text-sm focus:outline-none cursor-pointer font-medium"
+            >
+              <option value="all">ทุกย่าน/อำเภอในลำปาง</option>
+              <option value="ตัวเมืองลำปาง">ตัวเมืองลำปาง</option>
+              <option value="กาดกองต้า">กาดกองต้า / ริมน้ำวัง</option>
+              <option value="เกาะคา">เกาะคา (18 กม.)</option>
+              <option value="แม่เมาะ">แม่เมาะ (35 กม.)</option>
+              <option value="เขื่อนกิ่วลม">เขื่อนกิ่วลม (38 กม.)</option>
+              <option value="แจ้ห่ม">แจ้ห่ม (52 กม.)</option>
+              <option value="เมืองปาน">เมืองปาน / แจ้ซ้อน (75 กม.)</option>
+            </select>
+          </div>
+
+          <!-- ปุ่มกรองเฉพาะร้านเส้นทางไกล (มีแผนที่) -->
+          <button 
+            id="btn-filter-remote"
+            onclick="toggleRemoteFilter()"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-pastel-200 bg-white hover:bg-pastel-50 text-pastel-700 text-xs font-medium transition-all"
+          >
+            <i data-lucide="navigation" class="w-3.5 h-3.5 text-pastel-500"></i>
+            <span>เส้นทางไกล (>15 กม.)</span>
+          </button>
+
+          <!-- ปุ่มกรองเฉพาะร้านที่จองคิวออนไลน์ได้ -->
+          <button 
+            id="btn-filter-queue"
+            onclick="toggleQueueFilter()"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-pastel-200 bg-white hover:bg-pastel-50 text-pastel-700 text-xs font-medium transition-all"
+          >
+            <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-emerald-500"></i>
+            <span>จองคิวล่วงหน้าได้</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 ml-auto">
+          <span class="text-slate-500 text-xs">พบ <strong id="results-count" class="text-pastel-600 font-semibold">0</strong> ร้าน</span>
+          <button 
+            id="reset-filters-btn"
+            onclick="resetAllFilters()"
+            class="hidden text-pastel-500 hover:text-pastel-700 underline text-xs font-medium"
+          >
+            ล้างตัวกรอง
+          </button>
+          <div class="flex items-center gap-1 border-l border-pastel-100 pl-3">
+            <select 
+              id="sort-select" 
+              onchange="handleSortChange(this.value)"
+              class="bg-transparent text-pastel-800 font-medium focus:outline-none cursor-pointer text-xs sm:text-sm"
+            >
+              <option value="recommended">เรียงตาม: แนะนำ</option>
+              <option value="rating">คะแนนสูงสุด</option>
+              <option value="distance_asc">ใกล้ตัวเมืองที่สุด</option>
+              <option value="distance_desc">เส้นทางไกล/เที่ยวต่างอำเภอ</option>
+              <option value="newest">เพิ่มล่าสุด</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 4. MAIN CONTENT: GRID VIEW & INTERACTIVE MAP VIEW ==================== -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-16 flex-grow">
+    
+    <!-- มุมมองที่ 1: แบบการ์ด (GRID VIEW) -->
+    <div id="grid-view-container">
+      <div id="places-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+        <!-- การ์ดร้านค้าจะถูก Render ผ่าน JavaScript -->
+      </div>
+    </div>
+
+    <!-- มุมมองที่ 2: แผนที่อินเทอร์แอคทีฟจังหวัดลำปาง (INTERACTIVE MAP VIEW) -->
+    <div id="map-view-container" class="hidden">
+      <div class="bg-white rounded-3xl border border-pastel-100 shadow-soft overflow-hidden">
+        <!-- แถบหัวข้อแผนที่ -->
+        <div class="px-6 py-4 bg-pastel-50/80 border-b border-pastel-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-pastel-500 text-white flex items-center justify-center">
+              <i data-lucide="map-pinned" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="font-bold text-pastel-900 text-base sm:text-lg">แผนที่พิกัดร้านอร่อย & คาเฟ่ทั่วจังหวัดลำปาง</h2>
+              <p class="text-xs text-slate-500">คลิกที่หมุดบนแผนที่เพื่อดูระยะทางจากตัวเมือง เส้นทาง และจองคิว</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 text-xs">
+            <span class="flex items-center gap-1.5 text-pastel-800">
+              <span class="w-3 h-3 rounded-full bg-pastel-500 inline-block ring-2 ring-pastel-200"></span> ในเมือง (≤15 กม.)
+            </span>
+            <span class="flex items-center gap-1.5 text-amber-800">
+              <span class="w-3 h-3 rounded-full bg-amber-500 inline-block ring-2 ring-amber-200"></span> เส้นทางไกล (>15 กม.)
+            </span>
+          </div>
+        </div>
+
+        <!-- พื้นที่แผนที่ SVG อินเทอร์แอคทีฟ + แผงข้อมูลด้านข้าง -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[540px]">
+          
+          <!-- แผนที่ SVG จำลองภูมิศาสตร์จังหวัดลำปาง (7 คอลัมน์) -->
+          <div class="lg:col-span-7 relative bg-gradient-to-br from-[#EDF6FC] to-[#DCEEFB] p-4 sm:p-6 flex items-center justify-center overflow-hidden border-b lg:border-b-0 lg:border-r border-pastel-100">
+            
+            <!-- เข็มทิศตกแต่ง -->
+            <div class="absolute top-4 left-4 bg-white/80 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-pastel-200 text-[11px] font-medium text-pastel-700 flex items-center gap-1.5 shadow-sm z-10">
+              <i data-lucide="compass" class="w-4 h-4 text-pastel-500"></i>
+              <span>ทิศเหนือ (ไปเชียงราย / พะเยา)</span>
+            </div>
+
+            <!-- สเกลระยะทาง -->
+            <div class="absolute bottom-4 left-4 bg-white/85 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-pastel-200 text-[11px] text-slate-500 shadow-sm z-10">
+              จุดศูนย์กลาง: <strong>ห้าแยกหอนาฬิกา ตัวเมืองลำปาง (0 กม.)</strong>
+            </div>
+
+            <!-- Interactive SVG Map of Lampang -->
+            <div class="relative w-full max-w-[520px] aspect-[4/4.3]">
+              <svg viewBox="0 0 500 540" class="w-full h-full drop-shadow-sm">
+                <!-- ขอบเขตจังหวัดลำปาง (ทรงยาวแนวเหนือ-ใต้ คล้ายใบไม้/รถม้า) -->
+                <path 
+                  d="M235,25 C280,20 330,45 345,95 C360,145 390,180 410,235 C425,280 390,335 360,385 C330,435 305,495 255,515 C205,530 165,480 150,425 C135,370 105,320 115,260 C125,200 150,155 165,105 C180,55 195,30 235,25 Z" 
+                  fill="#FFFFFF" 
+                  stroke="#A1D0F0" 
+                  stroke-width="3"
+                />
+
+                <!-- วงกลมรัศมีระยะทางจากตัวเมืองลำปาง (ศูนย์กลางที่ x=255, y=280) -->
+                <circle cx="255" cy="280" r="65" fill="#F4F9FD" stroke="#CBE4F6" stroke-width="1.5" stroke-dasharray="4 4" />
+                <circle cx="255" cy="280" r="145" fill="none" stroke="#A1D0F0" stroke-width="1.5" stroke-dasharray="6 6" />
+                <circle cx="255" cy="280" r="225" fill="none" stroke="#6FB6E6" stroke-width="1.2" stroke-dasharray="4 6" />
+
+                <!-- ป้ายกำกับรัศมีระยะทาง -->
+                <text x="255" y="210" text-anchor="middle" fill="#6FB6E6" font-size="10" font-weight="500">รัศมี 15 กม. (โซนตัวเมือง)</text>
+                <text x="255" y="130" text-anchor="middle" fill="#4299D6" font-size="10" font-weight="500">รัศมี 40 กม. (แม่เมาะ / กิ่วลม)</text>
+                <text x="255" y="50" text-anchor="middle" fill="#2B7CB8" font-size="10" font-weight="500">รัศมี 75 กม. (แจ้ซ้อน / แจ้ห่ม)</text>
+
+                <!-- แม่น้ำวัง (ไหลผ่านกลางจังหวัดจากเหนือลงใต้) -->
+                <path 
+                  d="M275,35 C270,95 290,145 275,195 C260,245 255,265 255,280 C255,315 235,365 220,425 C210,465 215,495 210,515" 
+                  fill="none" 
+                  stroke="#BAE6FD" 
+                  stroke-width="7" 
+                  stroke-linecap="round"
+                />
+                <text x="218" y="395" fill="#38BDF8" font-size="10" font-weight="600" transform="rotate(-72 218,395)">แม่น้ำวัง</text>
+
+                <!-- เส้นทางหลวงหลักเชื่อมอำเภอ -->
+                <line x1="255" y1="280" x2="215" y2="95" stroke="#E2E8F0" stroke-width="2" /> <!-- ไปเมืองปาน/แจ้ซ้อน -->
+                <line x1="255" y1="280" x2="310" y2="125" stroke="#E2E8F0" stroke-width="2" /> <!-- ไปแจ้ห่ม -->
+                <line x1="255" y1="280" x2="285" y2="175" stroke="#E2E8F0" stroke-width="2" /> <!-- ไปเขื่อนกิ่วลม -->
+                <line x1="255" y1="280" x2="365" y2="275" stroke="#E2E8F0" stroke-width="2" /> <!-- ไปแม่เมาะ -->
+                <line x1="255" y1="280" x2="185" y2="335" stroke="#E2E8F0" stroke-width="2" /> <!-- ไปเกาะคา -->
+
+                <!-- ชื่ออำเภอสำคัญบนแผนที่ -->
+                <text x="210" y="78" text-anchor="middle" fill="#64748B" font-size="11" font-weight="600">อ.เมืองปาน (แจ้ซ้อน)</text>
+                <text x="325" y="112" text-anchor="middle" fill="#64748B" font-size="11" font-weight="600">อ.แจ้ห่ม</text>
+                <text x="315" y="168" text-anchor="middle" fill="#64748B" font-size="10" font-weight="500">เขื่อนกิ่วลม</text>
+                <text x="372" y="295" text-anchor="middle" fill="#64748B" font-size="11" font-weight="600">อ.แม่เมาะ</text>
+                <text x="172" y="352" text-anchor="middle" fill="#64748B" font-size="11" font-weight="600">อ.เกาะคา</text>
+                <text x="255" y="305" text-anchor="middle" fill="#193E5E" font-size="12" font-weight="700">อ.เมืองลำปาง</text>
+
+                <!-- จุดศูนย์กลางตัวเมือง -->
+                <circle cx="255" cy="280" r="6" fill="#193E5E" stroke="#FFFFFF" stroke-width="2" />
+              </svg>
+
+              <!-- Layer สำหรับวางหมุดร้านค้า (HTML Pins ทับบน SVG เพื่อการคลิกที่ลื่นไหล) -->
+              <div id="map-pins-layer" class="absolute inset-0">
+                <!-- หมุดร้านค้าจะถูก Render ด้วย JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- แผงแสดงรายละเอียดร้านที่เลือกจากแผนที่ (5 คอลัมน์) -->
+          <div class="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between bg-white">
+            <div id="map-selected-card">
+              <!-- แสดงข้อมูลร้านที่คลิกบนแผนที่ -->
+            </div>
+
+            <!-- รายการทางลัดเลือกดูร้านเส้นทางไกล -->
+            <div class="mt-6 pt-4 border-t border-pastel-100">
+              <p class="text-xs font-semibold text-pastel-900 mb-2.5 flex items-center gap-1.5">
+                <i data-lucide="navigation" class="w-3.5 h-3.5 text-amber-500"></i>
+                <span>ปักหมุดแนะนำ: ร้านเส้นทางไกลน่าไปเช็กอิน</span>
+              </p>
+              <div id="remote-quick-list" class="flex flex-wrap gap-1.5">
+                <!-- ปุ่มเลือกหมุดร้านไกล -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- สถานะไม่พบข้อมูล (Empty State) -->
+    <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-pastel-100 shadow-soft mt-4">
+      <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-pastel-50 flex items-center justify-center text-pastel-400">
+        <i data-lucide="search-x" class="w-10 h-10"></i>
+      </div>
+      <h3 class="text-lg font-semibold text-pastel-900 mb-1">ไม่พบร้านที่คุณกำลังค้นหา</h3>
+      <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
+        ลองเปลี่ยนคำค้นหา เลือกหมวดหมู่อื่น หรือกดปุ่มด้านล่างเพื่อแสดงร้านทั้งหมดในจังหวัดลำปาง
+      </p>
+      <button 
+        onclick="resetAllFilters()"
+        class="px-6 py-2.5 rounded-2xl bg-pastel-500 hover:bg-pastel-600 text-white text-sm font-medium transition-colors"
+      >
+        แสดงร้านทั้งหมด
+      </button>
+    </div>
+  </main>
+
+  </div><!-- ปิด #frontend-wrapper -->
+
+  <!-- ==================== 5. FOOTER ==================== -->
+  <footer class="bg-white border-t border-pastel-100 py-10 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div>
+        <div class="flex items-center justify-center sm:justify-start gap-2 mb-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-pastel-400"></span>
+          <span class="font-bold text-pastel-900">Lampang Chill & Dine</span>
+        </div>
+        <p class="text-xs text-slate-400">
+          พื้นที่แบ่งปันความอร่อย คาเฟ่เส้นทางไกล และระบบจองคิวออนไลน์ในจังหวัดลำปาง • โทนขาว-ฟ้าพาสเทล
+      <div class="text-xs text-slate-400 flex items-center gap-2">
+        <span>Firebase Project: <strong class="text-pastel-600">dearminemin</strong></span>
+        <span>•</span>
+        <span>ข้อมูลระยะทางจากห้าแยกหอนาฬิกา อ.เมืองลำปาง</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 6. MODAL: รายละเอียดร้าน & แผนที่เส้นทาง (PLACE DETAILS MODAL) ==================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-pastel-900/40 backdrop-blur-sm overflow-y-auto" onclick="closeModalOnBackdrop(event, 'detail-modal')">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-pastel-100 overflow-hidden animate-modal my-auto relative">
+      
+      <!-- ปุ่มปิด Modal มุมขวาบน -->
+      <button 
+        onclick="closeDetailModal()"
+        class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-pastel-900 shadow-md flex items-center justify-center transition-transform hover:scale-105"
+        aria-label="ปิดหน้าต่าง"
+      >
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- ส่วนรูปภาพ Cover -->
+      <div class="relative h-56 sm:h-64 w-full bg-pastel-100">
+        <img id="modal-img" src="" alt="" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+        
+        <!-- ป้ายหมวดหมู่และคะแนนบนรูป -->
+        <div class="absolute bottom-4 left-5 right-5 flex items-end justify-between text-white gap-2">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-2">
+              <span id="modal-category" class="inline-block px-3 py-0.5 rounded-full bg-pastel-500/90 backdrop-blur-sm text-xs font-medium">
+                หมวดหมู่
+              </span>
+              <span id="modal-remote-badge" class="hidden inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-amber-500/95 text-white text-xs font-medium">
+                <i data-lucide="navigation" class="w-3 h-3"></i> เส้นทางไกล
+              </span>
+            </div>
+            <h2 id="modal-title" class="text-xl sm:text-2xl font-bold leading-tight drop-shadow-sm">
+              ชื่อร้าน
+            </h2>
+          </div>
+          <div class="flex items-center gap-1.5 bg-white/95 text-pastel-900 px-3 py-1.5 rounded-2xl shadow-sm font-semibold text-sm shrink-0">
+            <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
+            <span id="modal-rating">4.8</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- เนื้อหารายละเอียด -->
+      <div class="p-5 sm:p-7 space-y-5 max-h-[68vh] overflow-y-auto">
+        
+        <!-- แถบสถานะคิว (แสดงเฉพาะร้านที่เปิดระบบจองคิว) -->
+        <div id="modal-queue-banner" class="hidden p-4 rounded-2xl bg-gradient-to-r from-pastel-50 to-sky-50 border border-pastel-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-pastel-500 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-pastel-900">สถานะคิวตอนนี้:</span>
+                <span id="modal-queue-status" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">
+                  คิวว่าง • จองล่วงหน้าได้
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">สามารถจองโต๊ะล่วงหน้าเพื่อไม่ต้องรอนานเมื่อไปถึงร้าน</p>
+            </div>
+          </div>
+          <button 
+            id="modal-book-btn-top"
+            class="px-4 py-2 rounded-xl bg-pastel-500 hover:bg-pastel-600 text-white text-xs font-semibold shadow-sm transition-all shrink-0"
+          >
+            จองคิวทันที
+          </button>
+        </div>
+
+        <!-- คำอธิบายร้าน -->
+        <p id="modal-desc" class="text-slate-600 text-sm sm:text-base font-body leading-relaxed">
+          รายละเอียดของร้าน...
+        </p>
+
+        <!-- ข้อมูลสำคัญ 3 ช่อง (เวลาเปิด-ปิด, ช่วงราคา, ระยะทาง) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-2xl bg-pastel-50 border border-pastel-100">
+            <div class="flex items-center gap-1.5 text-pastel-600 text-xs font-medium mb-1">
+              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+              <span>เวลาเปิด-ปิด</span>
+            </div>
+            <p id="modal-hours" class="text-xs sm:text-sm font-semibold text-pastel-900">08:00 - 17:00 น.</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-pastel-50 border border-pastel-100">
+            <div class="flex items-center gap-1.5 text-pastel-600 text-xs font-medium mb-1">
+              <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+              <span>ช่วงราคา</span>
+            </div>
+            <p id="modal-price" class="text-xs sm:text-sm font-semibold text-pastel-900">฿฿ (100 - 250 บาท)</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-pastel-50 border border-pastel-100">
+            <div class="flex items-center gap-1.5 text-pastel-600 text-xs font-medium mb-1">
+              <i data-lucide="car" class="w-3.5 h-3.5"></i>
+              <span>ระยะทางจากตัวเมือง</span>
+            </div>
+            <p id="modal-distance-info" class="text-xs sm:text-sm font-semibold text-pastel-900">2 กม. (~5 นาที)</p>
+          </div>
+        </div>
+
+        <!-- ส่วนแผนที่นำทาง (แสดงเด่นชัดสำหรับร้านเส้นทางไกล หรือกดดูแผนที่ได้ทุกร้าน) -->
+        <div id="modal-map-section" class="rounded-2xl border border-pastel-200 overflow-hidden bg-pastel-50/50">
+          <div class="px-4 py-3 bg-pastel-100/70 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-pastel-900">
+              <i data-lucide="map" class="w-4 h-4 text-pastel-600"></i>
+              <span id="modal-map-heading">แผนที่และเส้นทางการเดินทาง</span>
+            </div>
+            <span id="modal-district-pill" class="px-2.5 py-0.5 rounded-full bg-white text-pastel-700 text-xs font-medium">
+              อ.เมืองลำปาง
+            </span>
+          </div>
+          
+          <!-- Embedded Map Iframe (Google Maps Search Embed) -->
+          <div class="w-full h-48 sm:h-56 bg-pastel-100 relative">
+            <iframe 
+              id="modal-map-iframe"
+              title="แผนที่ตำแหน่งร้าน"
+              class="w-full h-full border-0"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              src=""
+            ></iframe>
+          </div>
+
+          <!-- จุดสังเกตการเดินทาง & ที่อยู่ -->
+          <div class="p-3.5 bg-white space-y-1.5 text-xs">
+            <div class="flex items-start gap-2 text-slate-700">
+              <i data-lucide="map-pin" class="w-4 h-4 text-pastel-500 shrink-0 mt-0.5"></i>
+              <span><strong>ที่ตั้ง:</strong> <span id="modal-address">ที่อยู่...</span></span>
+            </div>
+            <div id="modal-route-tip-box" class="flex items-start gap-2 text-amber-800 bg-amber-50/80 p-2.5 rounded-xl border border-amber-100">
+              <i data-lucide="signpost" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+              <span><strong>คำแนะนำเส้นทาง:</strong> <span id="modal-route-tip">ขับตามทางหลวงหมายเลข 1...</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- เมนูห้ามพลาด (Must-Try Menu) -->
+        <div>
+          <h4 class="text-sm font-semibold text-pastel-900 mb-2 flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-pastel-500"></i>
+            <span>เมนูแนะนำห้ามพลาด</span>
+          </h4>
+          <div id="modal-menus" class="flex flex-wrap gap-2">
+            <!-- แท็กเมนู -->
+          </div>
+        </div>
+
+        <!-- สิ่งอำนวยความสะดวก (Facilities) -->
+        <div>
+          <h4 class="text-sm font-semibold text-pastel-900 mb-2 flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-pastel-500"></i>
+            <span>สิ่งอำนวยความสะดวก</span>
+          </h4>
+          <div id="modal-facilities" class="flex flex-wrap gap-2">
+            <!-- แท็กสิ่งอำนวยความสะดวก -->
+          </div>
+        </div>
+
+        <!-- ปุ่ม Action ด้านล่าง Modal -->
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <button 
+            id="modal-book-btn-bottom"
+            class="hidden flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-medium text-sm shadow-sm transition-all"
+          >
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            <span>จองคิว / จองโต๊ะ</span>
+          </button>
+
+          <a 
+            id="modal-maps-link" 
+            href="#" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            class="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-pastel-500 hover:bg-pastel-600 text-white font-medium text-sm shadow-sm transition-all"
+          >
+            <i data-lucide="navigation" class="w-4 h-4"></i>
+            <span>เปิดนำทาง Google Maps</span>
+          </a>
+
+          <button 
+            id="modal-fav-btn"
+            class="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border border-pastel-200 hover:bg-pastel-50 text-pastel-800 font-medium text-sm transition-all"
+          >
+            <i data-lucide="heart" class="w-4 h-4"></i>
+            <span>ถูกใจ</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. MODAL: ระบบจองคิว / จองโต๊ะออนไลน์ (QUEUE BOOKING MODAL) ==================== -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-pastel-900/45 backdrop-blur-sm overflow-y-auto" onclick="closeModalOnBackdrop(event, 'booking-modal')">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-pastel-100 overflow-hidden animate-modal my-auto">
+      
+      <!-- Header -->
+      <div class="px-6 py-4 bg-gradient-to-r from-pastel-500 to-sky-400 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+            <i data-lucide="ticket" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg leading-tight">จองคิว / จองโต๊ะล่วงหน้า</h3>
+            <p id="booking-place-name" class="text-xs text-sky-100">ชื่อร้าน...</p>
+          </div>
+        </div>
+        <button onclick="closeBookingModal()" class="p-2 text-white/80 hover:text-white rounded-full hover:bg-white/10 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- ส่วนที่ 1: ฟอร์มกรอกข้อมูลการจอง -->
+      <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+        <input type="hidden" id="booking-place-id">
+
+        <!-- สถานะคิวปัจจุบันของร้าน -->
+        <div class="p-3 rounded-2xl bg-pastel-50 border border-pastel-100 flex items-center justify-between text-xs">
+          <span class="text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="users" class="w-4 h-4 text-pastel-500"></i>
+            <span>สถานะคิวหน้าร้านปัจจุบัน:</span>
+          </span>
+          <span id="booking-current-status" class="font-semibold text-pastel-700">รอประมาณ 2 คิว</span>
+        </div>
+
+        <!-- วันที่ & เวลา -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1.5">วันที่เข้ารับบริการ <span class="text-rose-500">*</span></label>
+            <input type="date" id="booking-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm text-pastel-900 focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1.5">รอบเวลา <span class="text-rose-500">*</span></label>
+            <select id="booking-time" required class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm text-pastel-900 focus:outline-none focus:border-pastel-500 focus:bg-white">
+              <option value="10:00 น.">10:00 น. (รอบเช้า)</option>
+              <option value="11:30 น." selected>11:30 น. (ก่อนเที่ยง)</option>
+              <option value="12:30 น.">12:30 น. (ช่วงเที่ยง)</option>
+              <option value="14:00 น.">14:00 น. (รอบบ่ายชิลล์)</option>
+              <option value="17:30 น.">17:30 น. (มื้อเย็นช่วงแรก)</option>
+              <option value="19:00 น.">19:00 น. (มื้อค่ำ)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- จำนวนที่นั่ง & โซนที่นั่ง -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1.5">จำนวนผู้เข้ารับบริการ <span class="text-rose-500">*</span></label>
+            <select id="booking-guests" required class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm text-pastel-900 focus:outline-none focus:border-pastel-500 focus:bg-white">
+              <option value="1-2 ท่าน">1 - 2 ท่าน</option>
+              <option value="3-4 ท่าน" selected>3 - 4 ท่าน</option>
+              <option value="5-6 ท่าน">5 - 6 ท่าน</option>
+              <option value="7-10 ท่าน (โต๊ะใหญ่)">7 - 10 ท่าน (โต๊ะใหญ่)</option>
+              <option value="มากกว่า 10 ท่าน">มากกว่า 10 ท่าน</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1.5">โซนที่นั่งที่ต้องการ</label>
+            <select id="booking-zone" class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm text-pastel-900 focus:outline-none focus:border-pastel-500 focus:bg-white">
+              <option value="โซนใดก็ได้ (ได้คิวเร็วสุด)">โซนใดก็ได้ (ได้คิวเร็วสุด)</option>
+              <option value="ห้องแอร์ (Indoor)">ห้องแอร์ (Indoor)</option>
+              <option value="ริมน้ำ / วิวธรรมชาติ">ริมน้ำ / วิวธรรมชาติ</option>
+              <option value="โซนสวน / ถ่ายรูปสวย">โซนสวน / ถ่ายรูปสวย</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ชื่อผู้จอง & เบอร์โทร -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1.5">ชื่อผู้จอง <span class="text-rose-500">*</span></label>
+            <input type="text" id="booking-customer" required placeholder="เช่น คุณแพรวา" class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1.5">เบอร์โทรศัพท์ติดต่อ <span class="text-rose-500">*</span></label>
+            <input type="tel" id="booking-phone" required placeholder="08X-XXX-XXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+        </div>
+
+        <!-- หมายเหตุเพิ่มเติม -->
+        <div>
+          <label class="block text-xs font-medium text-pastel-900 mb-1.5">หมายเหตุเพิ่มเติม (ไม่บังคับ)</label>
+          <input type="text" id="booking-note" placeholder="เช่น ขอเก้าอี้เด็ก, แพ้อาหารทะเล, สั่งอาหารล่วงหน้า" class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-3 border-t border-pastel-100">
+          <button type="button" onclick="closeBookingModal()" class="px-5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+            ยกเลิก
+          </button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-pastel-500 hover:bg-pastel-600 text-white shadow-sm transition-all flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>ยืนยันรับบัตรคิว</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- ส่วนที่ 2: บัตรคิวดิจิทัลเมื่อจองสำเร็จ (DIGITAL QUEUE TICKET) -->
+      <div id="booking-ticket-view" class="hidden p-6 bg-pastel-50">
+        <div class="bg-white rounded-3xl border border-pastel-200 shadow-soft overflow-hidden">
+          <!-- หัวบัตรคิว -->
+          <div class="bg-pastel-500 text-white p-5 text-center">
+            <span class="inline-block px-3 py-0.5 rounded-full bg-white/20 text-xs font-medium mb-2">
+              ยืนยันการจองคิวสำเร็จ ✓
+            </span>
+            <p class="text-xs text-sky-100">หมายเลขคิวของคุณ</p>
+            <div id="ticket-queue-number" class="text-4xl font-bold tracking-wider my-1">LP-042</div>
+            <p id="ticket-place-name" class="text-sm font-medium text-white/95">ชื่อร้าน</p>
+          </div>
+
+          <!-- เส้นรอยปรุ -->
+          <div class="h-5 bg-pastel-50 ticket-perforation border-y border-dashed border-pastel-200"></div>
+
+          <!-- รายละเอียดบนบัตรคิว -->
+          <div class="p-5 space-y-3 text-xs sm:text-sm">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">ผู้จอง:</span>
+              <span id="ticket-customer" class="font-semibold text-pastel-900">-</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">วัน-เวลา:</span>
+              <span id="ticket-datetime" class="font-semibold text-pastel-900">-</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-400">จำนวน / โซน:</span>
+              <span id="ticket-guests-zone" class="font-semibold text-pastel-900">-</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-400">เบอร์ติดต่อ:</span>
+              <span id="ticket-phone" class="font-medium text-slate-700">-</span>
+            </div>
+
+            <!-- QR Code จำลองสำหรับยื่นหน้าร้าน -->
+            <div class="pt-3 flex flex-col items-center justify-center bg-pastel-50/70 rounded-2xl p-4 border border-pastel-100">
+              <div class="w-24 h-24 bg-white p-2 rounded-xl border border-pastel-200 flex items-center justify-center mb-2">
+                <!-- SVG QR Code มินิมอล -->
+                <svg viewBox="0 0 100 100" class="w-full h-full text-pastel-900" fill="currentColor">
+                  <rect x="10" y="10" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                  <rect x="17" y="17" width="11" height="11" rx="1"/>
+                  <rect x="65" y="10" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                  <rect x="72" y="17" width="11" height="11" rx="1"/>
+                  <rect x="10" y="65" width="25" height="25" rx="3" fill="none" stroke="currentColor" stroke-width="5"/>
+                  <rect x="17" y="72" width="11" height="11" rx="1"/>
+                  <rect x="45" y="12" width="8" height="8"/>
+                  <rect x="45" y="28" width="8" height="16"/>
+                  <rect x="12" y="45" width="16" height="8"/>
+                  <rect x="36" y="48" width="12" height="12"/>
+                  <rect x="56" y="45" width="10" height="10"/>
+                  <rect x="74" y="45" width="14" height="8"/>
+                  <rect x="45" y="68" width="10" height="20"/>
+                  <rect x="64" y="65" width="12" height="12"/>
+                  <rect x="80" y="76" width="10" height="12"/>
+                </svg>
+              </div>
+              <span class="text-[11px] text-slate-500">แสดงบัตรคิวนี้แก่พนักงานเมื่อเดินทางถึงร้าน</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex gap-3">
+          <button onclick="closeBookingModal(); openMyBookingsModal();" class="flex-1 py-2.5 px-4 rounded-xl bg-white border border-pastel-200 text-pastel-700 text-xs sm:text-sm font-medium hover:bg-pastel-100 transition-colors">
+            ดูรายการคิวทั้งหมด
+          </button>
+          <button onclick="closeBookingModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-pastel-500 text-white text-xs sm:text-sm font-medium hover:bg-pastel-600 transition-colors">
+            เสร็จสิ้น
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 8. MODAL: คิวของฉัน (MY BOOKINGS MODAL) ==================== -->
+  <div id="my-bookings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-pastel-900/45 backdrop-blur-sm overflow-y-auto" onclick="closeModalOnBackdrop(event, 'my-bookings-modal')">
+    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-pastel-100 overflow-hidden animate-modal my-auto">
+      
+      <div class="px-6 py-4 bg-pastel-50 border-b border-pastel-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-pastel-500 text-white flex items-center justify-center">
+            <i data-lucide="ticket" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-pastel-900 text-lg">คิวและโต๊ะที่จองไว้</h3>
+            <p class="text-xs text-slate-500">แก้ไขรายละเอียดการจองหรือรายการโปรด แล้วกดบันทึกการเปลี่ยนแปลง</p>
+          </div>
+        </div>
+        <button onclick="closeMyBookingsModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-white transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="my-bookings-list" class="p-6 space-y-4 max-h-[62vh] overflow-y-auto">
+        <!-- รายการคิวที่จองไว้จะถูก Render ด้วย JS -->
+      </div>
+
+      <!-- แถบปุ่มบันทึกการเปลี่ยนแปลงทั้งหมดของฝั่งผู้ใช้ -->
+      <div class="px-6 py-4 bg-pastel-50/90 border-t border-pastel-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-xs text-slate-500 flex items-center gap-1.5">
+          <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-400 fill-rose-400"></i>
+          <span>รายการโปรดที่เลือกไว้: <strong id="user-modal-fav-count" class="text-pastel-800">0</strong> ร้าน</span>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button onclick="closeMyBookingsModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-white border border-transparent hover:border-pastel-200 transition-colors">
+            ปิดหน้าต่าง
+          </button>
+          <button id="btn-save-user-changes" onclick="saveAllUserChanges()" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-pastel-500 hover:bg-pastel-600 text-white shadow-sm transition-all flex items-center gap-1.5">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>บันทึกการเปลี่ยนแปลงทั้งหมด</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. MODAL: เพิ่มร้านแนะนำ (ADD PLACE MODAL) ==================== -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-pastel-900/40 backdrop-blur-sm overflow-y-auto" onclick="closeModalOnBackdrop(event, 'add-modal')">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-pastel-100 overflow-hidden animate-modal my-auto">
+      
+      <!-- Header ของ Form -->
+      <div class="px-6 py-5 bg-pastel-50 border-b border-pastel-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-pastel-500 text-white flex items-center justify-center">
+            <i data-lucide="store" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-pastel-900 text-lg">แนะนำร้านใหม่ในลำปาง</h3>
+            <p class="text-xs text-slate-500">แบ่งปันคาเฟ่หรือร้านอร่อย พร้อมข้อมูลระยะทางและการจองคิว</p>
+          </div>
+        </div>
+        <button onclick="closeAddPlaceModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-white transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- ฟอร์มกรอกข้อมูล -->
+      <form id="add-place-form" onsubmit="handleAddPlaceSubmit(event)" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        
+        <div>
+          <label class="block text-xs font-medium text-pastel-900 mb-1.5">ชื่อร้าน <span class="text-rose-500">*</span></label>
+          <input type="text" id="new-name" required placeholder="เช่น คาเฟ่บ้านไม้ริมวัง" class="w-full px-4 py-2.5 rounded-xl bg-pastel-50/60 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white transition-colors">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1.5">หมวดหมู่ <span class="text-rose-500">*</span></label>
+            <select id="new-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-50/60 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+              <option value="คาเฟ่ & กาแฟ">คาเฟ่ & กาแฟ</option>
+              <option value="ร้านอาหารพื้นเมือง/เหนือ">ร้านอาหารพื้นเมือง/เหนือ</option>
+              <option value="ร้านอาหารทั่วไป/ชิลล์ยามเย็น">ร้านอาหารทั่วไป/ชิลล์ยามเย็น</option>
+              <option value="ขนมหวาน & เบเกอรี่">ขนมหวาน & เบเกอรี่</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1.5">ย่าน / อำเภอ <span class="text-rose-500">*</span></label>
+            <select id="new-district" required class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-50/60 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+              <option value="ตัวเมืองลำปาง">ตัวเมืองลำปาง</option>
+              <option value="กาดกองต้า">กาดกองต้า</option>
+              <option value="เกาะคา">เกาะคา</option>
+              <option value="แม่เมาะ">แม่เมาะ</option>
+              <option value="เขื่อนกิ่วลม">เขื่อนกิ่วลม</option>
+              <option value="แจ้ห่ม">แจ้ห่ม</option>
+              <option value="เมืองปาน">เมืองปาน</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ระยะทางจากตัวเมือง & ตัวเลือกจองคิว -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3.5 rounded-2xl bg-pastel-50/80 border border-pastel-100">
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1.5">ระยะทางจากตัวเมือง (กม.)</label>
+            <input type="number" id="new-distance" min="1" max="150" value="5" placeholder="เช่น 5 หรือ 35" class="w-full px-3.5 py-2 rounded-xl bg-white border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500">
+            <span class="text-[10px] text-slate-400">หากเกิน 15 กม. จะแสดงป้าย "เส้นทางไกล • มีแผนที่"</span>
+          </div>
+
+          <div class="flex flex-col justify-center">
+            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="new-queue-enabled" class="mt-1 w-4 h-4 rounded text-pastel-500 focus:ring-pastel-400 border-pastel-300">
+              <div>
+                <span class="block text-xs font-semibold text-pastel-900">เปิดรับจองคิว / จองโต๊ะ</span>
+                <span class="block text-[10px] text-slate-500">แนะนำสำหรับร้านที่คนเยอะหรืออยู่ไกล</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1.5">เวลาเปิด-ปิด</label>
+            <input type="text" id="new-hours" placeholder="เช่น 08:30 - 17:30 น." class="w-full px-4 py-2.5 rounded-xl bg-pastel-50/60 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1.5">ช่วงราคา</label>
+            <select id="new-price" class="w-full px-3.5 py-2.5 rounded-xl bg-pastel-50/60 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+              <option value="฿ (ต่ำกว่า 100 บาท)">฿ (ต่ำกว่า 100 บาท)</option>
+              <option value="฿฿ (100 - 250 บาท)" selected>฿฿ (100 - 250 บาท)</option>
+              <option value="฿฿฿ (250 - 500 บาท)">฿฿฿ (250 - 500 บาท)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-pastel-900 mb-1.5">เมนูแนะนำ (คั่นด้วยเครื่องหมายจุลภาค , ) <span class="text-rose-500">*</span></label>
+          <input type="text" id="new-menus" required placeholder="เช่น Dirty Coffee, ครัวซองต์อัลมอนด์, เค้กมะพร้าว" class="w-full px-4 py-2.5 rounded-xl bg-pastel-50/60 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-pastel-900 mb-1.5">จุดเด่น / คำอธิบายสั้นๆ</label>
+          <textarea id="new-desc" rows="2" placeholder="เล่าบรรยากาศร้านหรือความประทับใจ..." class="w-full px-4 py-2.5 rounded-xl bg-pastel-50/60 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-pastel-900 mb-1.5">ที่อยู่หรือจุดสังเกตการเดินทาง</label>
+          <input type="text" id="new-address" placeholder="เช่น ถนนตลาดเก่า ต.สวนดอก อ.เมือง จ.ลำปาง" class="w-full px-4 py-2.5 rounded-xl bg-pastel-50/60 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-pastel-900 mb-1.5">ลิงก์รูปภาพ (ไม่บังคับ - หากเว้นว่างระบบจะสุ่มภาพสวยๆ ให้)</label>
+          <input type="url" id="new-image" placeholder="https://images.unsplash.com/..." class="w-full px-4 py-2.5 rounded-xl bg-pastel-50/60 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-3 border-t border-pastel-100">
+          <button type="button" onclick="closeAddPlaceModal()" class="px-5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+            ยกเลิก
+          </button>
+          <button type="submit" id="btn-submit-add-place" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-pastel-500 hover:bg-pastel-600 text-white shadow-sm transition-all flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>บันทึกการเปลี่ยนแปลง</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 10. TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== FLOATING UNSAVED CHANGES BAR (ADMIN) ==================== -->
+  <div id="admin-unsaved-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden w-[94%] max-w-2xl">
+    <div class="bg-pastel-900/95 backdrop-blur-md text-white px-4 sm:px-6 py-3.5 rounded-3xl shadow-2xl border border-pastel-400/40 flex flex-col sm:flex-row items-center justify-between gap-3 animate-modal">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-circle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="text-xs sm:text-sm font-semibold text-white">
+            มีการแก้ไขข้อมูลที่ยังไม่บันทึก (<span id="admin-unsaved-count" class="text-amber-300 font-bold">0</span> รายการ)
+          </p>
+          <p class="text-[11px] text-pastel-200">กด "บันทึกการเปลี่ยนแปลง" เพื่อยืนยันอัปเดตข้อมูลลง Firebase</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
+        <button 
+          type="button"
+          onclick="discardAdminPendingChanges()"
+          class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 text-pastel-100 transition-colors"
+        >
+          ยกเลิกการแก้ไข
+        </button>
+        <button 
+          type="button"
+          id="btn-save-admin-batch"
+          onclick="saveAdminPendingChanges()"
+          class="px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-pastel-400 to-sky-400 hover:from-pastel-500 hover:to-sky-500 text-pastel-900 shadow-md transition-all flex items-center gap-1.5"
+        >
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span>บันทึกการเปลี่ยนแปลง</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 11. MODAL: ADMIN LOGIN ==================== -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-pastel-900/50 backdrop-blur-sm" onclick="closeModalOnBackdrop(event, 'admin-login-modal')">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-pastel-100 overflow-hidden animate-modal">
+      <div class="px-6 py-5 bg-gradient-to-r from-pastel-800 to-pastel-600 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5 text-pastel-200"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg leading-tight">เข้าสู่ระบบหลังบ้าน Admin</h3>
+            <p class="text-xs text-pastel-200">Lampang Chill & Dine Management</p>
+          </div>
+        </div>
+        <button onclick="closeAdminLoginModal()" class="p-2 text-white/80 hover:text-white rounded-full hover:bg-white/10 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleAdminLoginSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-pastel-900 mb-1.5">ชื่อผู้ดูแลระบบ (Username)</label>
+          <input type="text" id="admin-username" value="admin" required class="w-full px-4 py-2.5 rounded-xl bg-pastel-50 border border-pastel-200 text-sm text-pastel-900 focus:outline-none focus:border-pastel-500 focus:bg-white">
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-pastel-900 mb-1.5">รหัสผ่าน (Password)</label>
+          <input type="password" id="admin-password" required placeholder="กรอกรหัสผ่าน Admin..." class="w-full px-4 py-2.5 rounded-xl bg-pastel-50 border border-pastel-200 text-sm text-pastel-900 focus:outline-none focus:border-pastel-500 focus:bg-white">
+          <p class="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-pastel-500"></i>
+            <span>รหัสผ่านสำหรับทดสอบระบบ: <strong class="text-pastel-700 select-all">admin1234</strong></span>
+          </p>
+        </div>
+
+        <p id="admin-login-error" class="hidden text-xs text-rose-500 font-medium bg-rose-50 px-3 py-2 rounded-xl border border-rose-200">
+          ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
+        </p>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+            ยกเลิก
+          </button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-pastel-800 hover:bg-pastel-900 text-white shadow-sm transition-all flex items-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>เข้าสู่ระบบ</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 12. MODAL: ADMIN ADD / EDIT SHOP ==================== -->
+  <div id="admin-shop-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-pastel-900/50 backdrop-blur-sm overflow-y-auto" onclick="closeModalOnBackdrop(event, 'admin-shop-modal')">
+    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-pastel-100 overflow-hidden animate-modal my-auto">
+      <div class="px-6 py-4 bg-pastel-50 border-b border-pastel-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-pastel-500 text-white flex items-center justify-center">
+            <i data-lucide="store" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="admin-shop-modal-title" class="font-bold text-pastel-900 text-lg">เพิ่มร้านค้าใหม่</h3>
+            <p class="text-xs text-slate-500">จัดการข้อมูลร้านค้าและบันทึกขึ้น Firebase Firestore</p>
+          </div>
+        </div>
+        <button onclick="closeAdminShopModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-white transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="admin-shop-form" onsubmit="handleAdminShopSubmit(event)" class="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+        <input type="hidden" id="admin-edit-firestore-id">
+        <input type="hidden" id="admin-edit-shop-id">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-pastel-900 mb-1">ชื่อร้านค้า / คาเฟ่ <span class="text-rose-500">*</span></label>
+            <input type="text" id="admin-shop-name" required class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1">คะแนนรีวิว (1-5)</label>
+            <input type="number" step="0.1" min="1" max="5" id="admin-shop-rating" value="4.8" class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1">หมวดหมู่ <span class="text-rose-500">*</span></label>
+            <select id="admin-shop-category" required class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+              <option value="คาเฟ่ & กาแฟ">คาเฟ่ & กาแฟ</option>
+              <option value="ร้านอาหารพื้นเมือง/เหนือ">ร้านอาหารพื้นเมือง/เหนือ</option>
+              <option value="ร้านอาหารทั่วไป/ชิลล์ยามเย็น">ร้านอาหารทั่วไป/ชิลล์ยามเย็น</option>
+              <option value="ขนมหวาน & เบเกอรี่">ขนมหวาน & เบเกอรี่</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1">อำเภอ / ย่าน <span class="text-rose-500">*</span></label>
+            <select id="admin-shop-district" required class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+              <option value="ตัวเมืองลำปาง">ตัวเมืองลำปาง</option>
+              <option value="กาดกองต้า">กาดกองต้า</option>
+              <option value="เกาะคา">เกาะคา</option>
+              <option value="แม่เมาะ">แม่เมาะ</option>
+              <option value="เขื่อนกิ่วลม">เขื่อนกิ่วลม</option>
+              <option value="แจ้ห่ม">แจ้ห่ม</option>
+              <option value="เมืองปาน">เมืองปาน</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1">ระยะทาง (กม.)</label>
+            <input type="number" id="admin-shop-distance" min="0" max="200" value="3" class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1">พิกัดแผนที่ X (%)</label>
+            <input type="number" id="admin-shop-mapx" min="10" max="90" value="50" class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1">พิกัดแผนที่ Y (%)</label>
+            <input type="number" id="admin-shop-mapy" min="10" max="90" value="52" class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+        </div>
+
+        <!-- ตั้งค่าระบบจองคิวของร้าน -->
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" id="admin-shop-queue-enabled" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+            <span class="text-xs font-semibold text-emerald-900">เปิดใช้งานระบบจองคิวออนไลน์สำหรับร้านนี้</span>
+          </label>
+          <div>
+            <label class="block text-[11px] font-medium text-emerald-800 mb-1">ข้อความสถานะคิวหน้าร้าน (แสดงบนการ์ด)</label>
+            <input type="text" id="admin-shop-queue-status" placeholder="เช่น รอประมาณ 2 คิว • จองล่วงหน้าได้" class="w-full px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1">เวลาเปิด-ปิด</label>
+            <input type="text" id="admin-shop-hours" value="08:30 - 17:30 น." class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1">ช่วงราคา</label>
+            <input type="text" id="admin-shop-price" value="฿฿ (100 - 250 บาท)" class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-pastel-900 mb-1">เมนูแนะนำ (คั่นด้วย , ) <span class="text-rose-500">*</span></label>
+          <input type="text" id="admin-shop-menus" required placeholder="เช่น ข้าวซอยไก่, กาแฟดริป" class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-pastel-900 mb-1">คำอธิบายร้าน</label>
+          <textarea id="admin-shop-desc" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1">ที่ตั้ง</label>
+            <input type="text" id="admin-shop-address" class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-pastel-900 mb-1">คำแนะนำเส้นทาง (Route Tip)</label>
+            <input type="text" id="admin-shop-routetip" class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-pastel-900 mb-1">ลิงก์รูปภาพร้าน (URL)</label>
+          <input type="url" id="admin-shop-image" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2 rounded-xl bg-pastel-50/70 border border-pastel-200 text-sm focus:outline-none focus:border-pastel-500 focus:bg-white">
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-3 border-t border-pastel-100">
+          <button type="button" onclick="closeAdminShopModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+            ยกเลิก
+          </button>
+          <button type="submit" id="btn-submit-admin-shop" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-pastel-500 hover:bg-pastel-600 text-white shadow-sm transition-all flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>บันทึกการเปลี่ยนแปลง</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 13. MODAL: ยืนยันการลบข้อมูล (CUSTOM CONFIRM MODAL) ==================== -->
+  <div id="confirm-delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-pastel-900/50 backdrop-blur-sm" onclick="closeModalOnBackdrop(event, 'confirm-delete-modal')">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-pastel-100 p-6 text-center animate-modal">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-7 h-7"></i>
+      </div>
+      <h3 class="font-bold text-lg text-pastel-900 mb-1">ยืนยันการลบข้อมูล</h3>
+      <p id="confirm-delete-message" class="text-xs sm:text-sm text-slate-500 mb-6">คุณต้องการลบรายการนี้ออกจากระบบใช่หรือไม่?</p>
+      <div class="flex items-center gap-3">
+        <button onclick="closeConfirmDeleteModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition-colors">
+          ยกเลิก
+        </button>
+        <button id="confirm-delete-action-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+          ยืนยันลบ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC & FIREBASE CLOUD FIRESTORE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-analytics.js";
+    import { 
+      getFirestore, 
+      collection, 
+      addDoc, 
+      updateDoc,
+      deleteDoc, 
+      doc, 
+      onSnapshot, 
+      serverTimestamp 
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+    // การตั้งค่า Firebase ของโปรเจกต์ dearminemin
+    const firebaseConfig = {
+      apiKey: "AIzaSyCHYZXzlUcG4jfnu54xWGmmKahEDu7fFgs",
+      authDomain: "dearminemin.firebaseapp.com",
+      projectId: "dearminemin",
+      storageBucket: "dearminemin.firebasestorage.app",
+      messagingSenderId: "534455440646",
+      appId: "1:534455440646:web:4d4773df6aad87697aba87",
+      measurementId: "G-J0L6F25G8H"
+    };
+
+    // เริ่มต้นใช้งาน Firebase
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) { /* รองรับกรณีรันใน iFrame */ }
+    const db = getFirestore(app);
+
+    // 1. ข้อมูลร้านอาหารและคาเฟ่ในลำปางเริ่มต้น 11 แห่ง
+    const INITIAL_PLACES = [
+      {
+        id: 1,
+        name: "Papacraft (ปาป้าคราฟต์)",
+        category: "คาเฟ่ & กาแฟ",
+        district: "กาดกองต้า",
+        distanceKm: 2,
+        travelTime: "~5 นาที",
+        isRemote: false,
+        mapCoords: { x: 49, y: 51 },
+        queueEnabled: false,
+        queueStatus: "",
+        rating: 4.8,
+        price: "฿฿ (100 - 200 บาท)",
+        hours: "09:00 - 17:00 น. (หยุดวันพุธ)",
+        image: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80",
+        description: "คาเฟ่สุดอบอุ่นสไตล์โฮมมี่และงานคราฟต์ในย่านกาดกองต้า โดดเด่นด้วยกาแฟ Specialty ที่คั่วเองอย่างพิถีพิถัน พร้อมขนมโฮมเมดและงานเซรามิกทำมือของลำปางให้ชมและเลือกซื้อ",
+        menus: ["Specialty Drip Coffee", "Dirty Coffee", "เค้กแครอทโฮมเมด", "มัทฉะลาเต้"],
+        facilities: ["Wi-Fi ฟรี", "มุมถ่ายรูปสวย", "จำหน่ายงานคราฟต์/เซรามิก", "เครื่องปรับอากาศ"],
+        address: "ถนนตลาดเก่า (กาดกองต้า) ต.สวนดอก อ.เมืองลำปาง จ.ลำปาง",
+        routeTip: "ตั้งอยู่ในซอยตลาดเก่ากาดกองต้า ใกล้สะพานรัษฎาภิเศก สามารถจอดรถริมแม่น้ำวังแล้วเดินเข้าซอย 100 เมตร",
+        mapsQuery: "Papacraft+Lampang"
+      },
+      {
+        id: 2,
+        name: "ข้าวซอยป้าบุญ (เจ้าเก่าลำปาง)",
+        category: "ร้านอาหารพื้นเมือง/เหนือ",
+        district: "ตัวเมืองลำปาง",
+        distanceKm: 1.5,
+        travelTime: "~4 นาที",
+        isRemote: false,
+        mapCoords: { x: 52, y: 53 },
+        queueEnabled: true,
+        queueStatus: "รอประมาณ 3 คิว • แนะนำจองคิว",
+        rating: 4.9,
+        price: "฿ (50 - 90 บาท)",
+        hours: "08:30 - 15:00 น.",
+        image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80",
+        description: "ตำนานข้าวซอยรสเด็ดประจำเมืองลำปาง น้ำแกงกะทิเข้มข้นหอมเครื่องแกงสูตรดั้งเดิม เสิร์ฟพร้อมน่องไก่ตุ๋นเปื่อยนุ่มและเนื้อวัวตุ๋นละลายในปาก ช่วงเที่ยงคนแน่นมากแนะนำให้กดจองคิวล่วงหน้า",
+        menus: ["ข้าวซอยน่องไก่", "ข้าวซอยเนื้อน่องลาย", "ขนมจีนน้ำเงี้ยวลำปาง", "หมูสะเต๊ะ"],
+        facilities: ["จองคิวออนไลน์ได้", "จอดรถริมทางสะดวก", "ราคาย่อมเยา"],
+        address: "ซอยข้างโรงเรียนบุญวาทย์วิทยาลัย ต.หัวเวียง อ.เมืองลำปาง จ.ลำปาง",
+        routeTip: "จากห้าแยกหอนาฬิกา มุ่งหน้าไปทางโรงเรียนบุญวาทย์วิทยาลัย เลี้ยวเข้าซอยข้างโรงเรียนประมาณ 150 เมตร",
+        mapsQuery: "ข้าวซอยป้าบุญ+ลำปาง"
+      },
+      {
+        id: 3,
+        name: "Flat White Cafe Lampang",
+        category: "คาเฟ่ & กาแฟ",
+        district: "ตัวเมืองลำปาง",
+        distanceKm: 2.5,
+        travelTime: "~6 นาที",
+        isRemote: false,
+        mapCoords: { x: 47, y: 49 },
+        queueEnabled: false,
+        queueStatus: "",
+        rating: 4.7,
+        price: "฿฿ (90 - 180 บาท)",
+        hours: "08:00 - 17:30 น.",
+        image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+        description: "คาเฟ่สไตล์มินิมอลคลีนๆ โทนสีขาวสว่างตาใจกลางเมืองลำปาง ขึ้นชื่อเรื่องเมนู Flat White ที่ฟองนมนุ่มละมุนเข้ากับช็อตเอสเพรสโซ่อย่างลงตัว เหมาะสำหรับมานั่งพักผ่อนหรือทำงานเบาๆ",
+        menus: ["Flat White", "Iced Americano Yuzu", "ครัวซองต์เนยสดฝรั่งเศส", "บานอฟฟี่"],
+        facilities: ["ห้องแอร์เย็นฉ่ำ", "Wi-Fi ฟรี", "ปลั๊กไฟสำหรับทำงาน", "ที่จอดรถหน้าร้าน"],
+        address: "ถนนบุญวาทย์ ต.สวนดอก อ.เมืองลำปาง จ.ลำปาง",
+        routeTip: "อยู่ติดถนนบุญวาทย์ ใจกลางเมือง เดินทางสะดวกมาก มีที่จอดรถด้านข้างร้าน",
+        mapsQuery: "Flat+White+Cafe+Lampang"
+      },
+      {
+        id: 4,
+        name: "ร้านอร่อยบาทเดียว (ข้าวต้มรอบดึก)",
+        category: "ร้านอาหารทั่วไป/ชิลล์ยามเย็น",
+        district: "ตัวเมืองลำปาง",
+        distanceKm: 3,
+        travelTime: "~7 นาที",
+        isRemote: false,
+        mapCoords: { x: 54, y: 50 },
+        queueEnabled: true,
+        queueStatus: "คิวว่าง • จองโต๊ะช่วงค่ำได้",
+        rating: 4.6,
+        price: "฿฿ (100 - 250 บาท)",
+        hours: "16:30 - 23:30 น.",
+        image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80",
+        description: "ร้านข้าวต้มโต้รุ่งและอาหารตามสั่งชื่อดังคู่เมืองลำปางมายาวนาน จุดเด่นคือข้าวต้มชามละ 1 บาท กับข้าวรสชาติจัดจ้านถึงเครื่อง เหมาะกับมื้อเย็นของครอบครัวและกลุ่มเพื่อน",
+        menus: ["ยำปลาสลิดกรอบ", "หมูกรอบคั่วพริกเกลือ", "ผัดผักบุ้งไฟแดง", "ไส้พะโล้ทอดกรอบ"],
+        facilities: ["จองโต๊ะล่วงหน้าได้", "รองรับกลุ่มใหญ่", "ที่จอดรถสะดวก"],
+        address: "ถนนรอบเวียง ต.สวนดอก อ.เมืองลำปาง จ.ลำปาง",
+        routeTip: "ตั้งอยู่บนถนนรอบเวียง ใกล้แยกไฟแดงสังเกตป้ายไฟหน้าร้านขนาดใหญ่",
+        mapsQuery: "ร้านอร่อยบาทเดียว+ลำปาง"
+      },
+      {
+        id: 5,
+        name: "อาลัมภางค์ คาเฟ่ (Alampang Cafe)",
+        category: "คาเฟ่ & กาแฟ",
+        district: "กาดกองต้า",
+        distanceKm: 2.2,
+        travelTime: "~6 นาที",
+        isRemote: false,
+        mapCoords: { x: 50, y: 54 },
+        queueEnabled: true,
+        queueStatus: "คิวว่าง • จองมุมริมน้ำได้",
+        rating: 4.8,
+        price: "฿฿ (80 - 180 บาท)",
+        hours: "09:00 - 18:00 น.",
+        image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
+        description: "คาเฟ่บ้านไม้โบราณสุดคลาสสิกริมแม่น้ำวัง บรรยากาศเงียบสงบ ลมพัดเย็นสบายตลอดวัน ผสมผสานกลิ่นอายเมืองเก่าอาลัมภางค์เข้ากับเครื่องดื่มและขนมไทยประยุกต์ได้อย่างมีเสน่ห์",
+        menus: ["กาแฟส้มมะปี๊ด", "ชาไทยโบราณสูตรเข้ม", "ขนมปังสังขยาใบเตย", "เค้กมะพร้าวอ่อน"],
+        facilities: ["วิวแม่น้ำวัง", "จองโต๊ะริมน้ำได้", "มุมถ่ายรูปย้อนยุค"],
+        address: "ถนนตลาดเก่า ริมแม่น้ำวัง ต.สวนดอก อ.เมืองลำปาง จ.ลำปาง",
+        routeTip: "เดินเลียบถนนตลาดเก่าฝั่งติดแม่น้ำวัง ร้านเป็นเรือนไม้โบราณ 2 ชั้นบรรยากาศร่มรื่น",
+        mapsQuery: "อาลัมภางค์+คาเฟ่+ลำปาง"
+      },
+      {
+        id: 6,
+        name: "ร้านอาหารเรือนแพ (เขื่อนกิ่วลม)",
+        category: "ร้านอาหารทั่วไป/ชิลล์ยามเย็น",
+        district: "เขื่อนกิ่วลม",
+        distanceKm: 38,
+        travelTime: "~45 นาที",
+        isRemote: true,
+        mapCoords: { x: 57, y: 31 },
+        queueEnabled: true,
+        queueStatus: "ต้องจองล่วงหน้า • โซนแพริมน้ำ",
+        rating: 4.8,
+        price: "฿฿฿ (250 - 500 บาท)",
+        hours: "10:00 - 20:00 น.",
+        image: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80",
+        description: "สัมผัสประสบการณ์ทานอาหารบนแพกลางน้ำเหนือเขื่อนกิ่วลม โอบล้อมด้วยภูเขาและผืนน้ำสีเขียวมรกต เสิร์ฟเมนูปลาสดๆ จากเขื่อน เนื่องจากอยู่ห่างจากตัวเมืองแนะนำให้จองโต๊ะล่วงหน้าก่อนเดินทาง",
+        menus: ["ปลาทับทิมนึ่งมะนาว", "ต้มยำปลาคังน้ำใส", "ปลาเนื้ออ่อนทอดกระเทียม", "ยำผักกูดกุ้งสด"],
+        facilities: ["แพกลางน้ำวิวภูเขา", "ต้องจองคิวล่วงหน้า", "มีบริการล่องแพชมวิว", "ที่จอดรถหน้าเขื่อน"],
+        address: "อ่างเก็บน้ำเขื่อนกิ่วลม ต.บ้านแลง อ.เมืองลำปาง จ.ลำปาง",
+        routeTip: "ใช้ทางหลวงหมายเลข 1 (ลำปาง-งาว) ประมาณ 28 กม. แล้วเลี้ยวซ้ายเข้าทางแยกเขื่อนกิ่วลมอีก 10 กม. ถนนลาดยางตลอดสาย",
+        mapsQuery: "เขื่อนกิ่วลม+ร้านอาหาร+ลำปาง"
+      },
+      {
+        id: 7,
+        name: "ครัวม่อนดอย & คาเฟ่แม่เมาะ",
+        category: "ร้านอาหารพื้นเมือง/เหนือ",
+        district: "แม่เมาะ",
+        distanceKm: 35,
+        travelTime: "~40 นาที",
+        isRemote: true,
+        mapCoords: { x: 74, y: 50 },
+        queueEnabled: true,
+        queueStatus: "รอประมาณ 2 คิว • จองโซนวิวเขาได้",
+        rating: 4.8,
+        price: "฿฿ (120 - 300 บาท)",
+        hours: "09:30 - 20:00 น.",
+        image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
+        description: "จุดแวะพักทานอาหารเหนือรสชาติต้นตำรับใกล้สวนพฤกษชาติ กฟผ. แม่เมาะ โอบล้อมด้วยวิวภูเขาและทะเลหมอกยามเช้า อากาศบริสุทธิ์ พร้อมโซนกาแฟสดให้นั่งรับลมเย็นๆ",
+        menus: ["แกงฮังเลหมูสามชั้น", "น้ำพริกหนุ่มแคบหมู", "ลาบหมูคั่วเมืองเหนือ", "ไก่เมืองนึ่งสมุนไพร"],
+        facilities: ["วิวภูเขาแม่เมาะ", "จองโต๊ะวิวสวยได้", "ที่จอดรถกว้างมาก", "โซนคาเฟ่ในตัว"],
+        address: "ทางขึ้นทุ่งบัวตอง กฟผ. แม่เมาะ อ.แม่เมาะ จ.ลำปาง",
+        routeTip: "ขับตามถนนสายลำปาง-แม่เมาะ (ทล.11 และ ทล.1335) ผ่าน กฟผ.แม่เมาะ ขึ้นเนินม่อนดอยมีป้ายบอกทางชัดเจน",
+        mapsQuery: "แม่เมาะ+ร้านอาหาร+ลำปาง"
+      },
+      {
+        id: 8,
+        name: "คาเฟ่ผาหอบ & สวนธรรมชาติ (แม่เมาะ)",
+        category: "คาเฟ่ & กาแฟ",
+        district: "แม่เมาะ",
+        distanceKm: 42,
+        travelTime: "~50 นาที",
+        isRemote: true,
+        mapCoords: { x: 78, y: 42 },
+        queueEnabled: false,
+        queueStatus: "",
+        rating: 4.7,
+        price: "฿฿ (80 - 160 บาท)",
+        hours: "08:30 - 17:00 น.",
+        image: "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80",
+        description: "คาเฟ่ลับท่ามกลางหุบเขาและลำธารใสใกล้แหล่งท่องเที่ยวผาหอบ อ.แม่เมาะ บรรยากาศเงียบสงบ ร่มรื่นด้วยต้นไม้ใหญ่ จิบกาแฟดริปฟังเสียงน้ำไหล เหมาะสำหรับสายธรรมชาติที่ชอบขับรถเที่ยวชิลล์",
+        menus: ["กาแฟดริปผาหอบ", "อเมริกาโน่น้ำผึ้งป่า", "เค้กส้มโฮมเมด", "โกโก้เย็นเข้มข้น"],
+        facilities: ["ติดลำธารธรรมชาติ", "มุมถ่ายรูปผาหอบ", "ที่จอดรถฟรี", "โซน Outdoor"],
+        address: "บ้านแม่เมาะ ต.สบป้าด อ.แม่เมาะ จ.ลำปาง",
+        routeTip: "เส้นทางเดียวกับแหล่งท่องเที่ยวผาหอบ ขับเลยตัวอำเภอแม่เมาะไปทาง ต.สบป้าด ประมาณ 12 กม. แนะนำดูแผนที่ก่อนเดินทาง",
+        mapsQuery: "ผาหอบ+แม่เมาะ+ลำปาง"
+      },
+      {
+        id: 9,
+        name: "เฮือนสายคำ อาหารพื้นเมืองเกาะคา",
+        category: "ร้านอาหารพื้นเมือง/เหนือ",
+        district: "เกาะคา",
+        distanceKm: 18,
+        travelTime: "~22 นาที",
+        isRemote: true,
+        mapCoords: { x: 36, y: 63 },
+        queueEnabled: true,
+        queueStatus: "คิวว่าง • จองชุดขันโตกได้",
+        rating: 4.6,
+        price: "฿฿ (100 - 220 บาท)",
+        hours: "09:00 - 17:00 น.",
+        image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=900&q=80",
+        description: "ร้านอาหารเหนือบรรยากาศเรือนล้านนาอบอุ่น ใกล้วัดพระธาตุลำปางหลวง เหมาะสำหรับแวะพักทานมื้อกลางวันหลังไหว้พระ รสชาติกลมกล่อมถูกปากทั้งคนท้องถิ่นและนักท่องเที่ยว",
+        menus: ["ชุดขันโตกเมืองลำปาง", "ไส้อั่วสมุนไพรย่างเตาถ่าน", "แกงแคไก่บ้าน", "ตำขนุน"],
+        facilities: ["ใกล้วัดพระธาตุลำปางหลวง", "จองโต๊ะล่วงหน้าได้", "ที่จอดรถสะดวก"],
+        address: "ต.ลำปางหลวง อ.เกาะคา จ.ลำปาง",
+        routeTip: "ใช้ถนนพหลโยธินมุ่งหน้าไปทาง อ.เกาะคา เลี้ยวเข้าทางไปวัดพระธาตุลำปางหลวง ร้านอยู่ก่อนถึงวัด 400 เมตร",
+        mapsQuery: "วัดพระธาตุลำปางหลวง+เกาะคา"
+      },
+      {
+        id: 10,
+        name: "แจ้ซ้อน คอฟฟี่ & ออนเซ็น (เมืองปาน)",
+        category: "คาเฟ่ & กาแฟ",
+        district: "เมืองปาน",
+        distanceKm: 75,
+        travelTime: "~1 ชม. 20 นาที",
+        isRemote: true,
+        mapCoords: { x: 42, y: 17 },
+        queueEnabled: false,
+        queueStatus: "",
+        rating: 4.9,
+        price: "฿฿ (85 - 170 บาท)",
+        hours: "07:30 - 17:00 น.",
+        image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
+        description: "คาเฟ่บรรยากาศสุดฟินหน้าอุทยานแห่งชาติแจ้ซ้อน เสิร์ฟกาแฟอาราบิก้าปลูกบนดอยสูงบ้านป่าเหมี้ยง หอมกรุ่นท่ามกลางไอหมอกและอากาศเย็นสบายตลอดปี",
+        menus: ["กาแฟดริปบ้านป่าเหมี้ยง", "มัทฉะน้ำผึ้งมะนาว", "ครอฟเฟิลสตรอว์เบอร์รี", "ไข่ลวกน้ำแร่แจ้ซ้อน"],
+        facilities: ["ใกล้อุทยานฯ แจ้ซ้อน", "อากาศเย็นตลอดปี", "ที่จอดรถกว้าง", "Wi-Fi ฟรี"],
+        address: "ทางเข้าอุทยานแห่งชาติแจ้ซ้อน ต.แจ้ซ้อน อ.เมืองปาน จ.ลำปาง",
+        routeTip: "เส้นทางขึ้นเขาค่อนข้างคดเคี้ยว ใช้ทางหลวง 1157 (ลำปาง-เมืองปาน-แจ้ซ้อน) ควรตรวจสอบแผนที่และสภาพรถก่อนออกเดินทาง",
+        mapsQuery: "อุทยานแห่งชาติแจ้ซ้อน+ลำปาง"
+      },
+      {
+        id: 11,
+        name: "ชมดอย คาเฟ่ & เบเกอรี่ (แจ้ห่ม)",
+        category: "ขนมหวาน & เบเกอรี่",
+        district: "แจ้ห่ม",
+        distanceKm: 54,
+        travelTime: "~1 ชม.",
+        isRemote: true,
+        mapCoords: { x: 63, y: 22 },
+        queueEnabled: true,
+        queueStatus: "คิวว่าง • จองโต๊ะวิววัดลอยฟ้า",
+        rating: 4.9,
+        price: "฿฿ (80 - 160 บาท)",
+        hours: "08:00 - 17:30 น.",
+        image: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=900&q=80",
+        description: "คาเฟ่เบเกอรี่โฮมเมดวิวภูเขาสุดอลังการ ใกล้วัดเฉลิมพระเกียรติพระจอมเกล้าราชานุสรณ์ (วัดลอยฟ้า) อ.แจ้ห่ม แวะพักจิบเครื่องดื่มเย็นๆ และทานเค้กโฮมเมดหลังเดินขึ้นชมเจดีย์บนยอดเขา",
+        menus: ["Basque Burnt Cheesecake", "ชาเขียวมัทฉะลาเต้", "ฮันนี่โทสต์ผลไม้รวม", "กาแฟส้มยูซุ"],
+        facilities: ["วิววัดเฉลิมพระเกียรติฯ", "ห้องแอร์ & ระเบียงชมวิว", "จองโต๊ะล่วงหน้าได้"],
+        address: "ต.วิเชตนคร อ.แจ้ห่ม จ.ลำปาง",
+        routeTip: "ใช้ทางหลวงหมายเลข 1035 (ลำปาง-แจ้ห่ม) ประมาณ 50 กม. แล้วเลี้ยวเข้าทางขึ้นวัดเฉลิมพระเกียรติฯ อีก 4 กม.",
+        mapsQuery: "วัดเฉลิมพระเกียรติ+แจ้ห่ม+ลำปาง"
+      }
+    ];
+
+    const CATEGORIES = [
+      { id: "all", label: "ทั้งหมด", icon: "layout-grid" },
+      { id: "คาเฟ่ & กาแฟ", label: "คาเฟ่ & กาแฟ", icon: "coffee" },
+      { id: "ร้านอาหารพื้นเมือง/เหนือ", label: "อาหารพื้นเมือง/เหนือ", icon: "utensils" },
+      { id: "ร้านอาหารทั่วไป/ชิลล์ยามเย็น", label: "อาหารทั่วไป/ชิลล์ยามเย็น", icon: "moon" },
+      { id: "ขนมหวาน & เบเกอรี่", label: "ขนมหวาน & เบเกอรี่", icon: "cake-slice" }
+    ];
+
+    const FALLBACK_IMAGES = [
+      "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=900&q=80"
+    ];
+
+    // 2. State Management
+    let state = {
+      places: [...INITIAL_PLACES],
+      favorites: [],
+      bookings: [],
+      selectedCategory: "all",
+      selectedDistrict: "all",
+      searchQuery: "",
+      sortBy: "recommended",
+      onlyFavorites: false,
+      onlyRemote: false,
+      onlyQueue: false,
+      viewMode: "grid",
+      selectedMapPlaceId: 6,
+      firebaseConnected: false,
+      cloudShopsEmpty: false,
+      isAdminLoggedIn: false,
+      isAdminViewOpen: false,
+      adminActiveTab: "overview",
+      // เก็บรายการแก้ไขชั่วคราวของ Admin ก่อนกดปุ่ม "บันทึกการเปลี่ยนแปลง"
+      pendingShopQueueChanges: {},   // { shopKey: { firestoreId, shopId, queueEnabled, queueStatus } }
+      pendingBookingStatusChanges: {}, // { docId: newStatus }
+      // เก็บรายการแก้ไขชั่วคราวของฝั่งผู้ใช้ก่อนกดบันทึก
+      pendingUserBookingEdits: {}, // { docId: { date, time, guests, zone } }
+      hasUnsavedFavorites: false
+    };
+
+    // 3. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+    document.addEventListener("DOMContentLoaded", () => {
+      loadFavoritesFromLocal();
+      restoreAdminSession();
+      setDefaultBookingDate();
+      renderCategoryButtons();
+      updateFavoritesCounter();
+      renderPlaces();
+      initFirebaseRealtimeListeners();
+      lucide.createIcons();
+    });
+
+    function setFirebaseStatus(status, message) {
+      const dot = document.getElementById("firebase-status-dot");
+      const text = document.getElementById("firebase-status-text");
+      if (!dot || !text) return;
+
+      text.textContent = message;
+      dot.classList.remove("bg-amber-400", "bg-emerald-500", "bg-rose-400", "animate-pulse");
+
+      if (status === "connected") {
+        dot.classList.add("bg-emerald-500");
+      } else if (status === "fallback") {
+        dot.classList.add("bg-amber-400");
+      } else {
+        dot.classList.add("bg-amber-400", "animate-pulse");
+      }
+    }
+
+    // เชื่อมต่อ Cloud Firestore แบบ Real-time (shops และ bookings)
+    function initFirebaseRealtimeListeners() {
+      try {
+        // 1) Listener สำหรับ Collection 'shops'
+        const shopsCol = collection(db, "shops");
+        onSnapshot(shopsCol, (snapshot) => {
+          state.firebaseConnected = true;
+          setFirebaseStatus("connected", "เชื่อมต่อ dearminemin แล้ว");
+
+          if (snapshot.empty) {
+            // หากใน Firestore ยังไม่มีข้อมูลร้าน ให้แสดงข้อมูลเริ่มต้น 11 แห่ง และแสดงปุ่มซิงก์ขึ้นคลาวด์
+            state.cloudShopsEmpty = true;
+            state.places = [...INITIAL_PLACES];
+            const syncBtn = document.getElementById("sync-seed-btn");
+            if (syncBtn) syncBtn.classList.remove("hidden");
+          } else {
+            state.cloudShopsEmpty = false;
+            const syncBtn = document.getElementById("sync-seed-btn");
+            if (syncBtn) syncBtn.classList.add("hidden");
+
+            const cloudShops = snapshot.docs.map(docSnap => {
+              const data = docSnap.data();
+              return {
+                ...data,
+                firestoreId: docSnap.id,
+                id: data.id || docSnap.id
+              };
+            });
+            state.places = cloudShops;
+          }
+          updateCurrentView();
+          if (state.isAdminLoggedIn) {
+            refreshAdminDashboard();
+          }
+        }, (error) => {
+          console.warn("Firestore shops listener fallback:", error);
+          setFirebaseStatus("fallback", "โหมดสำรอง (ตรวจสอบ Rules)");
+        });
+
+        // 2) Listener สำหรับ Collection 'bookings'
+        const bookingsCol = collection(db, "bookings");
+        onSnapshot(bookingsCol, (snapshot) => {
+          const cloudBookings = snapshot.docs.map(docSnap => {
+            const data = docSnap.data();
+            return {
+              ...data,
+              firestoreId: docSnap.id,
+              bookingId: docSnap.id
+            };
+          });
+          // เรียงคิวล่าสุดขึ้นก่อน
+          cloudBookings.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+          state.bookings = cloudBookings;
+          updateBookingsCounter();
+
+          // หากเปิดหน้าต่างคิวของฉันอยู่ ให้รีเฟรชรายการทันที
+          const myBookingsModal = document.getElementById("my-bookings-modal");
+          if (myBookingsModal && !myBookingsModal.classList.contains("hidden")) {
+            renderMyBookingsList();
+          }
+          if (state.isAdminLoggedIn) {
+            refreshAdminDashboard();
+          }
+        }, (error) => {
+          console.warn("Firestore bookings listener fallback:", error);
+          loadBookingsFromLocalFallback();
+        });
+
+      } catch (e) {
+        console.error("Firebase init error:", e);
+        setFirebaseStatus("fallback", "โหมดออฟไลน์สำรอง");
+        loadBookingsFromLocalFallback();
+      }
+    }
+
+    // ฟังก์ชันซิงก์ข้อมูลร้านเริ่มต้น 11 แห่งขึ้น Firestore
+    async function seedInitialShopsToFirebase() {
+      const syncBtn = document.getElementById("sync-seed-btn");
+      if (syncBtn) {
+        syncBtn.disabled = true;
+        syncBtn.textContent = "กำลังซิงก์ข้อมูล...";
+      }
+
+      try {
+        const shopsCol = collection(db, "shops");
+        for (const shop of INITIAL_PLACES) {
+          await addDoc(shopsCol, {
+            ...shop,
+            createdAt: serverTimestamp()
+          });
+        }
+        showToast("ซิงก์ข้อมูลร้านดังในลำปาง 11 แห่งขึ้น Firebase สำเร็จ! ☁️✨");
+        if (syncBtn) syncBtn.classList.add("hidden");
+      } catch (error) {
+        console.error("Seed error:", error);
+        showToast("ไม่สามารถเขียนข้อมูลลง Firebase ได้ กรุณาเปิด Firestore Rules (Test Mode)");
+        if (syncBtn) {
+          syncBtn.disabled = false;
+          syncBtn.textContent = "ซิงก์ข้อมูลร้านขึ้น Firebase";
+        }
+      }
+    }
+
+    function setDefaultBookingDate() {
+      const dateInput = document.getElementById("booking-date");
+      if (dateInput) {
+        const today = new Date().toISOString().split("T")[0];
+        dateInput.value = today;
+        dateInput.min = today;
+      }
+    }
+
+    function loadFavoritesFromLocal() {
+      try {
+        const savedFavs = localStorage.getItem("lampang_chill_favs_v2");
+        state.favorites = savedFavs ? JSON.parse(savedFavs) : [1, 6];
+      } catch (e) {
+        state.favorites = [1, 6];
+      }
+    }
+
+    function saveFavoritesToStorage() {
+      try { localStorage.setItem("lampang_chill_favs_v2", JSON.stringify(state.favorites)); } catch (e) {}
+    }
+
+    function loadBookingsFromLocalFallback() {
+      try {
+        const savedBookings = localStorage.getItem("lampang_chill_bookings_v2");
+        state.bookings = savedBookings ? JSON.parse(savedBookings) : [];
+        updateBookingsCounter();
+      } catch (e) {
+        state.bookings = [];
+      }
+    }
+
+    // 4. สร้างปุ่มตัวกรองหมวดหมู่
+    function renderCategoryButtons() {
+      const container = document.getElementById("category-filters");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.selectedCategory === cat.id;
+        const activeClasses = isActive
+          ? "bg-pastel-500 text-white shadow-sm border-pastel-500"
+          : "bg-pastel-50/80 text-pastel-800 hover:bg-pastel-100 border-pastel-200/60";
+
+        return `
+          <button 
+            onclick="handleCategoryChange('${cat.id}')"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-medium border whitespace-nowrap transition-all ${activeClasses}"
+          >
+            <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    // 5. ตัวสลับมุมมอง Grid View และ Interactive Map View
+    function switchViewMode(mode) {
+      state.viewMode = mode;
+      const gridContainer = document.getElementById("grid-view-container");
+      const mapContainer = document.getElementById("map-view-container");
+      const btnGrid = document.getElementById("view-btn-grid");
+      const btnMap = document.getElementById("view-btn-map");
+
+      if (mode === "map") {
+        gridContainer.classList.add("hidden");
+        mapContainer.classList.remove("hidden");
+
+        btnMap.classList.add("bg-white", "text-pastel-700", "shadow-sm");
+        btnMap.classList.remove("text-slate-500");
+        btnGrid.classList.remove("bg-white", "text-pastel-700", "shadow-sm");
+        btnGrid.classList.add("text-slate-500");
+
+        renderInteractiveMap();
+      } else {
+        mapContainer.classList.add("hidden");
+        gridContainer.classList.remove("hidden");
+
+        btnGrid.classList.add("bg-white", "text-pastel-700", "shadow-sm");
+        btnGrid.classList.remove("text-slate-500");
+        btnMap.classList.remove("bg-white", "text-pastel-700", "shadow-sm");
+        btnMap.classList.add("text-slate-500");
+
+        renderPlaces();
+      }
+      lucide.createIcons();
+    }
+
+    // 6. ฟังก์ชันจัดการตัวกรองและการค้นหา
+    function handleCategoryChange(categoryId) {
+      state.selectedCategory = categoryId;
+      renderCategoryButtons();
+      updateCurrentView();
+    }
+
+    function handleDistrictChange(district) {
+      state.selectedDistrict = district;
+      updateCurrentView();
+    }
+
+    function handleSearch(query) {
+      state.searchQuery = query.trim().toLowerCase();
+      const clearBtn = document.getElementById("clear-search-btn");
+      clearBtn.classList.toggle("hidden", state.searchQuery.length === 0);
+      updateCurrentView();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("search-input");
+      input.value = "";
+      handleSearch("");
+      input.focus();
+    }
+
+    function quickSearch(keyword) {
+      const input = document.getElementById("search-input");
+      input.value = keyword;
+      handleSearch(keyword);
+      scrollToResults();
+    }
+
+    function scrollToResults() {
+      document.getElementById("directory-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function handleSortChange(sortValue) {
+      state.sortBy = sortValue;
+      updateCurrentView();
+    }
+
+    function toggleRemoteFilter() {
+      state.onlyRemote = !state.onlyRemote;
+      const btn = document.getElementById("btn-filter-remote");
+      if (state.onlyRemote) {
+        btn.classList.add("bg-amber-50", "border-amber-300", "text-amber-800");
+        btn.classList.remove("bg-white", "border-pastel-200", "text-pastel-700");
+      } else {
+        btn.classList.remove("bg-amber-50", "border-amber-300", "text-amber-800");
+        btn.classList.add("bg-white", "border-pastel-200", "text-pastel-700");
+      }
+      updateCurrentView();
+    }
+
+    function toggleQueueFilter() {
+      state.onlyQueue = !state.onlyQueue;
+      const btn = document.getElementById("btn-filter-queue");
+      if (state.onlyQueue) {
+        btn.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-800");
+        btn.classList.remove("bg-white", "border-pastel-200", "text-pastel-700");
+      } else {
+        btn.classList.remove("bg-emerald-50", "border-emerald-300", "text-emerald-800");
+        btn.classList.add("bg-white", "border-pastel-200", "text-pastel-700");
+      }
+      updateCurrentView();
+    }
+
+    function toggleFavoritesFilter() {
+      state.onlyFavorites = !state.onlyFavorites;
+      const btn = document.getElementById("btn-favorites-view");
+
+      if (state.onlyFavorites) {
+        btn.classList.add("bg-rose-50", "border-rose-200", "text-rose-700");
+        btn.classList.remove("bg-pastel-50", "border-pastel-200/70", "text-pastel-700");
+        showToast("กำลังแสดงเฉพาะรายการโปรดของคุณ ❤️");
+      } else {
+        btn.classList.remove("bg-rose-50", "border-rose-200", "text-rose-700");
+        btn.classList.add("bg-pastel-50", "border-pastel-200/70", "text-pastel-700");
+      }
+      updateCurrentView();
+    }
+
+    function resetAllFilters() {
+      state.selectedCategory = "all";
+      state.selectedDistrict = "all";
+      state.searchQuery = "";
+      state.onlyFavorites = false;
+      state.onlyRemote = false;
+      state.onlyQueue = false;
+
+      document.getElementById("search-input").value = "";
+      document.getElementById("clear-search-btn").classList.add("hidden");
+      document.getElementById("district-select").value = "all";
+
+      const favBtn = document.getElementById("btn-favorites-view");
+      favBtn.classList.remove("bg-rose-50", "border-rose-200", "text-rose-700");
+      favBtn.classList.add("bg-pastel-50", "border-pastel-200/70", "text-pastel-700");
+
+      const remoteBtn = document.getElementById("btn-filter-remote");
+      remoteBtn.classList.remove("bg-amber-50", "border-amber-300", "text-amber-800");
+      remoteBtn.classList.add("bg-white", "border-pastel-200", "text-pastel-700");
+
+      const queueBtn = document.getElementById("btn-filter-queue");
+      queueBtn.classList.remove("bg-emerald-50", "border-emerald-300", "text-emerald-800");
+      queueBtn.classList.add("bg-white", "border-pastel-200", "text-pastel-700");
+
+      renderCategoryButtons();
+      updateCurrentView();
+    }
+
+    function updateCurrentView() {
+      if (state.viewMode === "map") {
+        renderInteractiveMap();
+      } else {
+        renderPlaces();
+      }
+    }
+
+    function getPlaceById(id) {
+      return state.places.find(p => String(p.id) === String(id));
+    }
+
+    // 7. กรองและเรียงลำดับข้อมูลร้าน
+    function getFilteredPlaces() {
+      let filtered = state.places.filter(place => {
+        if (state.onlyFavorites && !state.favorites.some(fid => String(fid) === String(place.id))) return false;
+        if (state.onlyRemote && !place.isRemote) return false;
+        if (state.onlyQueue && !place.queueEnabled) return false;
+        if (state.selectedCategory !== "all" && place.category !== state.selectedCategory) return false;
+        if (state.selectedDistrict !== "all" && place.district !== state.selectedDistrict) return false;
+
+        if (state.searchQuery) {
+          const q = state.searchQuery;
+          const matchName = (place.name || "").toLowerCase().includes(q);
+          const matchDistrict = (place.district || "").toLowerCase().includes(q);
+          const matchDesc = (place.description || "").toLowerCase().includes(q);
+          const matchCategory = (place.category || "").toLowerCase().includes(q);
+          const matchMenus = (place.menus || []).some(m => m.toLowerCase().includes(q));
+          return matchName || matchDistrict || matchDesc || matchCategory || matchMenus;
+        }
+        return true;
+      });
+
+      if (state.sortBy === "rating") {
+        filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      } else if (state.sortBy === "distance_asc") {
+        filtered.sort((a, b) => (a.distanceKm || 0) - (b.distanceKm || 0));
+      } else if (state.sortBy === "distance_desc") {
+        filtered.sort((a, b) => (b.distanceKm || 0) - (a.distanceKm || 0));
+      } else if (state.sortBy === "newest") {
+        filtered.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+      } else {
+        filtered.sort((a, b) => Number(a.id || 999) - Number(b.id || 999));
+      }
+
+      return filtered;
+    }
+
+    // 8. Render การ์ดแสดงรายการร้าน (Place Cards)
+    function renderPlaces() {
+      const grid = document.getElementById("places-grid");
+      const emptyState = document.getElementById("empty-state");
+      const resultsCount = document.getElementById("results-count");
+      const resetBtn = document.getElementById("reset-filters-btn");
+
+      const filtered = getFilteredPlaces();
+      resultsCount.textContent = filtered.length;
+
+      const hasActiveFilter = state.selectedCategory !== "all" || state.selectedDistrict !== "all" || state.searchQuery !== "" || state.onlyFavorites || state.onlyRemote || state.onlyQueue;
+      resetBtn.classList.toggle("hidden", !hasActiveFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      grid.innerHTML = filtered.map((place, idx) => {
+        const placeIdStr = String(place.id);
+        const isFav = state.favorites.some(fid => String(fid) === placeIdStr);
+        const heartClass = isFav ? "fill-rose-500 text-rose-500" : "text-slate-400 hover:text-rose-400";
+        const fallbackImg = FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length];
+
+        return `
+          <article class="group bg-white rounded-3xl overflow-hidden border border-pastel-100 shadow-soft hover:shadow-soft-hover hover:-translate-y-1 transition-all duration-300 flex flex-col">
+            
+            <!-- ส่วนรูปภาพการ์ด -->
+            <div class="relative h-52 overflow-hidden bg-pastel-100 cursor-pointer" onclick="openDetailModal('${placeIdStr}')">
+              <img 
+                src="${place.image || fallbackImg}" 
+                alt="${place.name}" 
+                onerror="this.onerror=null; this.src='${fallbackImg}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              >
+              <div class="absolute inset-0 bg-gradient-to-t from-pastel-900/60 via-transparent to-transparent opacity-75"></div>
+
+              <!-- ป้ายหมวดหมู่ & ป้ายเส้นทางไกล ด้านซ้ายบน -->
+              <div class="absolute top-3.5 left-3.5 right-14 flex flex-wrap gap-1.5">
+                <span class="px-3 py-1 rounded-full bg-white/95 backdrop-blur-sm text-pastel-800 text-[11px] font-medium shadow-sm">
+                  ${place.category}
+                </span>
+                ${place.isRemote ? `
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/95 text-white text-[11px] font-medium shadow-sm">
+                    <i data-lucide="navigation" class="w-3 h-3"></i>
+                    เส้นทางไกล • มีแผนที่
+                  </span>
+                ` : ''}
+              </div>
+
+              <!-- ปุ่มบันทึกถูกใจ (Wishlist) ด้านขวาบน -->
+              <button 
+                onclick="event.stopPropagation(); toggleFavorite('${placeIdStr}', this)"
+                class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/95 backdrop-blur-sm shadow-sm flex items-center justify-center transition-transform active:scale-90 hover:scale-105"
+                title="${isFav ? 'ลบออกจากรายการโปรด' : 'บันทึกถูกใจ'}"
+              >
+                <i data-lucide="heart" class="w-4 h-4 transition-colors ${heartClass}"></i>
+              </button>
+
+              <!-- ป้ายย่าน + ระยะทาง ด้านซ้ายล่าง -->
+              <div class="absolute bottom-3 left-3.5 flex items-center gap-1.5 text-white text-xs font-medium drop-shadow">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-pastel-200 shrink-0"></i>
+                <span>${place.district} • <strong>${place.distanceKm} กม.</strong></span>
+              </div>
+
+              <!-- คะแนนรีวิว ด้านขวาล่าง -->
+              <div class="absolute bottom-3 right-3.5 flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/95 text-pastel-900 text-xs font-semibold shadow-sm">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                <span>${Number(place.rating || 4.8).toFixed(1)}</span>
+              </div>
+            </div>
+
+            <!-- ส่วนเนื้อหาการ์ด -->
+            <div class="p-5 flex-grow flex flex-col justify-between">
+              <div>
+                <!-- แถบแจ้งเตือนจองคิว (ถ้ามี) -->
+                ${place.queueEnabled ? `
+                  <div class="mb-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[11px] font-medium">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>${place.queueStatus || 'เปิดรับจองคิวออนไลน์'}</span>
+                  </div>
+                ` : ''}
+
+                <h3 onclick="openDetailModal('${placeIdStr}')" class="font-bold text-lg text-pastel-900 group-hover:text-pastel-500 transition-colors cursor-pointer line-clamp-1 mb-1">
+                  ${place.name}
+                </h3>
+
+                <p class="text-slate-500 text-xs sm:text-sm font-body line-clamp-2 mb-3.5 leading-relaxed">
+                  ${place.description}
+                </p>
+
+                <!-- เมนูแนะนำ -->
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                  ${(place.menus || []).slice(0, 2).map(menu => `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-pastel-50 text-pastel-700 text-[11px] font-medium border border-pastel-100">
+                      <i data-lucide="sparkles" class="w-3 h-3 text-pastel-400"></i>
+                      ${menu}
+                    </span>
+                  `).join("")}
+                </div>
+              </div>
+
+              <!-- ข้อมูลเวลา & ปุ่ม Action -->
+              <div class="pt-3.5 border-t border-pastel-50 space-y-3">
+                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                  <div class="flex items-center gap-1">
+                    <i data-lucide="clock" class="w-3 h-3 text-pastel-400"></i>
+                    <span class="truncate max-w-[155px]">${place.hours}</span>
+                  </div>
+                  <div class="flex items-center gap-1 text-pastel-700 font-medium">
+                    <i data-lucide="car" class="w-3 h-3 text-pastel-400"></i>
+                    <span>${place.travelTime || ''}</span>
+                  </div>
+                </div>
+
+                <!-- ปุ่ม Action ตามคุณสมบัติของร้าน -->
+                <div class="flex items-center gap-2">
+                  ${place.queueEnabled ? `
+                    <button 
+                      onclick="openBookingModal('${placeIdStr}')"
+                      class="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+                    >
+                      <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+                      <span>จองคิว</span>
+                    </button>
+                  ` : ''}
+
+                  ${place.isRemote ? `
+                    <button 
+                      onclick="openDetailModal('${placeIdStr}', true)"
+                      class="flex-1 py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      <i data-lucide="map" class="w-3.5 h-3.5 text-amber-600"></i>
+                      <span>ดูแผนที่</span>
+                    </button>
+                  ` : ''}
+
+                  <button 
+                    onclick="openDetailModal('${placeIdStr}')"
+                    class="${(!place.queueEnabled && !place.isRemote) ? 'w-full' : 'px-3.5'} py-2 rounded-xl bg-pastel-50 hover:bg-pastel-500 text-pastel-700 hover:text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1"
+                  >
+                    <span>รายละเอียด</span>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </article>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    // 9. Render แผนที่อินเทอร์แอคทีฟจังหวัดลำปาง (Interactive Map View)
+    function renderInteractiveMap() {
+      const filtered = getFilteredPlaces();
+      document.getElementById("results-count").textContent = filtered.length;
+      document.getElementById("empty-state").classList.add("hidden");
+
+      const pinsLayer = document.getElementById("map-pins-layer");
+      const remoteQuickList = document.getElementById("remote-quick-list");
+
+      if (filtered.length > 0 && !filtered.some(p => String(p.id) === String(state.selectedMapPlaceId))) {
+        state.selectedMapPlaceId = filtered[0].id;
+      }
+
+      pinsLayer.innerHTML = filtered.map(place => {
+        const placeIdStr = String(place.id);
+        const isSelected = placeIdStr === String(state.selectedMapPlaceId);
+        const coords = place.mapCoords || { x: 50, y: 52 };
+        const pinColor = place.isRemote ? "bg-amber-500 ring-amber-200" : "bg-pastel-500 ring-pastel-200";
+        const scaleClass = isSelected ? "scale-125 z-20 ring-4" : "hover:scale-110 z-10 ring-2";
+
+        return `
+          <button
+            onclick="selectMapPin('${placeIdStr}')"
+            style="left: ${coords.x}%; top: ${coords.y}%;"
+            class="absolute -translate-x-1/2 -translate-y-1/2 group transition-all duration-200 ${scaleClass} rounded-full"
+            title="${place.name} (${place.distanceKm} กม.)"
+          >
+            <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full ${pinColor} text-white flex items-center justify-center shadow-md border-2 border-white">
+              <i data-lucide="${place.isRemote ? 'mountain' : 'coffee'}" class="w-3.5 h-3.5"></i>
+            </div>
+            <span class="${isSelected ? 'block' : 'hidden group-hover:block'} absolute left-1/2 -translate-x-1/2 -top-8 whitespace-nowrap px-2.5 py-1 rounded-lg bg-pastel-900 text-white text-[10px] font-medium shadow-md pointer-events-none">
+              ${place.name} (${place.distanceKm} กม.)
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      const remotePlaces = state.places.filter(p => p.isRemote);
+      remoteQuickList.innerHTML = remotePlaces.map(rp => `
+        <button 
+          onclick="selectMapPin('${String(rp.id)}')"
+          class="px-2.5 py-1 rounded-xl text-[11px] font-medium border transition-colors ${String(rp.id) === String(state.selectedMapPlaceId) ? 'bg-amber-500 text-white border-amber-500' : 'bg-amber-50/70 text-amber-800 border-amber-200 hover:bg-amber-100'}"
+        >
+          ${rp.district} (${rp.distanceKm} กม.)
+        </button>
+      `).join("");
+
+      renderSelectedMapCard();
+      lucide.createIcons();
+    }
+
+    function selectMapPin(placeId) {
+      state.selectedMapPlaceId = placeId;
+      renderInteractiveMap();
+    }
+
+    function renderSelectedMapCard() {
+      const container = document.getElementById("map-selected-card");
+      const place = getPlaceById(state.selectedMapPlaceId) || state.places[0];
+      if (!place) return;
+
+      const placeIdStr = String(place.id);
+      const fallbackImg = FALLBACK_IMAGES[0];
+      const query = encodeURIComponent(place.mapsQuery || `${place.name} ${place.district} ลำปาง`);
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="relative h-44 rounded-2xl overflow-hidden bg-pastel-100">
+            <img src="${place.image || fallbackImg}" alt="${place.name}" onerror="this.src='${fallbackImg}'" class="w-full h-full object-cover">
+            <div class="absolute top-3 left-3 flex gap-1.5">
+              <span class="px-2.5 py-1 rounded-full bg-white/95 text-pastel-800 text-xs font-medium shadow-sm">${place.district}</span>
+              ${place.isRemote ? `<span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-medium shadow-sm">ห่างตัวเมือง ${place.distanceKm} กม.</span>` : ''}
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-bold text-lg text-pastel-900">${place.name}</h3>
+              <span class="flex items-center gap-1 text-xs font-semibold bg-pastel-50 px-2.5 py-1 rounded-xl text-pastel-800 shrink-0">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i> ${Number(place.rating || 4.8).toFixed(1)}
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1 line-clamp-2 font-body">${place.description}</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-pastel-50 border border-pastel-100 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">ระยะทางจากตัวเมือง:</span>
+              <span class="font-semibold text-pastel-900">${place.distanceKm} กม. (${place.travelTime || ''})</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">เวลาเปิด-ปิด:</span>
+              <span class="font-medium text-pastel-800">${place.hours}</span>
+            </div>
+            <div class="pt-1.5 border-t border-pastel-200/60 text-slate-600">
+              <strong>เส้นทาง:</strong> ${place.routeTip || place.address}
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <a 
+              href="https://www.google.com/maps/search/?api=1&query=${query}" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              class="flex-1 py-2.5 px-4 rounded-xl bg-pastel-500 hover:bg-pastel-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+            >
+              <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+              <span>นำทาง Google Maps</span>
+            </a>
+
+            ${place.queueEnabled ? `
+              <button 
+                onclick="openBookingModal('${placeIdStr}')"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+              >
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+                <span>จองคิวล่วงหน้า</span>
+              </button>
+            ` : `
+              <button 
+                onclick="openDetailModal('${placeIdStr}')"
+                class="py-2.5 px-4 rounded-xl border border-pastel-200 hover:bg-pastel-50 text-pastel-800 text-xs font-semibold transition-colors"
+              >
+                ดูรายละเอียด
+              </button>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // 10. ระบบรายการโปรด (Wishlist)
+    function toggleFavorite(placeId, btnElement = null) {
+      const idStr = String(placeId);
+      const index = state.favorites.findIndex(fid => String(fid) === idStr);
+      const place = getPlaceById(idStr);
+
+      if (index === -1) {
+        state.favorites.push(idStr);
+        showToast(`เลือก "${place ? place.name : 'ร้าน'}" แล้ว (กดบันทึกที่เมนูคิว/รายการโปรดเพื่อยืนยัน) ❤️`);
+      } else {
+        state.favorites.splice(index, 1);
+        showToast(`นำ "${place ? place.name : 'ร้าน'}" ออกจากรายการโปรดแล้ว`);
+      }
+
+      if (btnElement) {
+        btnElement.classList.add("heart-pop");
+        setTimeout(() => btnElement.classList.remove("heart-pop"), 300);
+      }
+
+      state.hasUnsavedFavorites = true;
+      saveFavoritesToStorage();
+      updateFavoritesCounter();
+      updateCurrentView();
+    }
+
+    function updateFavoritesCounter() {
+      const counter = document.getElementById("favorites-count");
+      const navHeart = document.getElementById("nav-heart-icon");
+      counter.textContent = state.favorites.length;
+      navHeart.classList.toggle("fill-rose-400", state.favorites.length > 0);
+      const modalFavCount = document.getElementById("user-modal-fav-count");
+      if (modalFavCount) modalFavCount.textContent = state.favorites.length;
+    }
+
+    // 11. Modal รายละเอียดร้าน & แผนที่ฝังในหน้าต่าง (Place Detail Modal)
+    function openDetailModal(placeId, scrollToMap = false) {
+      const place = getPlaceById(placeId);
+      if (!place) return;
+
+      const placeIdStr = String(place.id);
+      const fallbackImg = FALLBACK_IMAGES[0];
+      const imgEl = document.getElementById("modal-img");
+      imgEl.src = place.image || fallbackImg;
+      imgEl.onerror = () => { imgEl.src = fallbackImg; };
+
+      document.getElementById("modal-category").textContent = place.category;
+      document.getElementById("modal-title").textContent = place.name;
+      document.getElementById("modal-rating").textContent = Number(place.rating || 4.8).toFixed(1);
+      document.getElementById("modal-desc").textContent = place.description;
+      document.getElementById("modal-hours").textContent = place.hours;
+      document.getElementById("modal-price").textContent = place.price;
+      document.getElementById("modal-distance-info").textContent = `${place.distanceKm} กม. (${place.travelTime || ''})`;
+      document.getElementById("modal-district-pill").textContent = place.district;
+      document.getElementById("modal-address").textContent = place.address;
+
+      const remoteBadge = document.getElementById("modal-remote-badge");
+      remoteBadge.classList.toggle("hidden", !place.isRemote);
+
+      const queueBanner = document.getElementById("modal-queue-banner");
+      const bookBtnBottom = document.getElementById("modal-book-btn-bottom");
+      if (place.queueEnabled) {
+        queueBanner.classList.remove("hidden");
+        bookBtnBottom.classList.remove("hidden");
+        document.getElementById("modal-queue-status").textContent = place.queueStatus || "เปิดรับจองคิวล่วงหน้า";
+        document.getElementById("modal-book-btn-top").onclick = () => { closeDetailModal(); openBookingModal(placeIdStr); };
+        bookBtnBottom.onclick = () => { closeDetailModal(); openBookingModal(placeIdStr); };
+      } else {
+        queueBanner.classList.add("hidden");
+        bookBtnBottom.classList.add("hidden");
+      }
+
+      const query = encodeURIComponent(place.mapsQuery || `${place.name} ${place.district} ลำปาง`);
+      document.getElementById("modal-map-iframe").src = `https://maps.google.com/maps?q=${query}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+      document.getElementById("modal-maps-link").href = `https://www.google.com/maps/search/?api=1&query=${query}`;
+
+      const routeTipBox = document.getElementById("modal-route-tip-box");
+      if (place.routeTip) {
+        routeTipBox.classList.remove("hidden");
+        document.getElementById("modal-route-tip").textContent = place.routeTip;
+      } else {
+        routeTipBox.classList.add("hidden");
+      }
+
+      document.getElementById("modal-menus").innerHTML = (place.menus || []).map(menu => `
+        <span class="px-3.5 py-1.5 rounded-2xl bg-pastel-50 text-pastel-800 border border-pastel-200/70 text-xs sm:text-sm font-medium">
+          ✨ ${menu}
+        </span>
+      `).join("");
+
+      const facilities = place.facilities && place.facilities.length > 0 ? place.facilities : ["บรรยากาศดี", "บริการเป็นกันเอง"];
+      document.getElementById("modal-facilities").innerHTML = facilities.map(fac => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-slate-100 text-slate-600 text-xs">
+          <i data-lucide="check" class="w-3.5 h-3.5 text-pastel-500"></i>
+          ${fac}
+        </span>
+      `).join("");
+
+      const favBtn = document.getElementById("modal-fav-btn");
+      updateModalFavButton(placeIdStr);
+      favBtn.onclick = () => {
+        toggleFavorite(placeIdStr);
+        updateModalFavButton(placeIdStr);
+      };
+
+      const modal = document.getElementById("detail-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      lucide.createIcons();
+
+      if (scrollToMap) {
+        setTimeout(() => {
+          document.getElementById("modal-map-section").scrollIntoView({ behavior: "smooth" });
+        }, 150);
+      }
+    }
+
+    function updateModalFavButton(placeId) {
+      const favBtn = document.getElementById("modal-fav-btn");
+      const isFav = state.favorites.some(fid => String(fid) === String(placeId));
+      if (isFav) {
+        favBtn.innerHTML = `<i data-lucide="heart" class="w-4 h-4 fill-rose-500 text-rose-500"></i><span class="text-rose-600">ถูกใจแล้ว</span>`;
+        favBtn.classList.add("bg-rose-50", "border-rose-200");
+      } else {
+        favBtn.innerHTML = `<i data-lucide="heart" class="w-4 h-4"></i><span>ถูกใจ</span>`;
+        favBtn.classList.remove("bg-rose-50", "border-rose-200");
+      }
+      lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("detail-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("modal-map-iframe").src = "";
+      document.body.style.overflow = "";
+    }
+
+    // 12. ระบบจองคิว / จองโต๊ะออนไลน์ บันทึกลง Cloud Firestore จริง
+    function openBookingModal(placeId) {
+      const place = getPlaceById(placeId);
+      if (!place) return;
+
+      document.getElementById("booking-place-id").value = String(place.id);
+      document.getElementById("booking-place-name").textContent = `${place.name} (${place.district})`;
+      document.getElementById("booking-current-status").textContent = place.queueStatus || "คิวว่าง • พร้อมรับการจอง";
+
+      document.getElementById("booking-form").classList.remove("hidden");
+      document.getElementById("booking-ticket-view").classList.add("hidden");
+
+      const modal = document.getElementById("booking-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      lucide.createIcons();
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById("booking-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    async function handleBookingSubmit(event) {
+      event.preventDefault();
+
+      const placeId = document.getElementById("booking-place-id").value;
+      const place = getPlaceById(placeId);
+      if (!place) return;
+
+      const dateVal = document.getElementById("booking-date").value;
+      const timeVal = document.getElementById("booking-time").value;
+      const guestsVal = document.getElementById("booking-guests").value;
+      const zoneVal = document.getElementById("booking-zone").value;
+      const customerVal = document.getElementById("booking-customer").value.trim();
+      const phoneVal = document.getElementById("booking-phone").value.trim();
+      const noteVal = document.getElementById("booking-note").value.trim();
+
+      const randomNum = Math.floor(10 + Math.random() * 89);
+      const queueCode = `LP-0${randomNum}`;
+
+      const dateObj = new Date(dateVal);
+      const thaiDate = dateObj.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
+
+      const newBooking = {
+        queueCode,
+        placeId: String(place.id),
+        placeName: place.name,
+        district: place.district,
+        date: thaiDate,
+        time: timeVal,
+        guests: guestsVal,
+        zone: zoneVal,
+        customer: customerVal,
+        phone: phoneVal,
+        note: noteVal,
+        status: "ยืนยันคิวแล้ว",
+        createdAtMs: Date.now()
+      };
+
+      try {
+        // บันทึกลง Cloud Firestore collection 'bookings'
+        await addDoc(collection(db, "bookings"), {
+          ...newBooking,
+          createdAt: serverTimestamp()
+        });
+        showToast(`บันทึกคิว ${queueCode} ลงฐานข้อมูล Firebase สำเร็จ! 🎟️`);
+      } catch (error) {
+        console.warn("Firebase booking write fallback:", error);
+        // สำรองข้อมูลลง Local หากยังไม่ได้เปิด Firestore Rules
+        const localBooking = { ...newBooking, bookingId: Date.now() };
+        state.bookings.unshift(localBooking);
+        localStorage.setItem("lampang_chill_bookings_v2", JSON.stringify(state.bookings));
+        updateBookingsCounter();
+        showToast(`จองคิวสำเร็จ! หมายเลขคิว ${queueCode} (โหมดสำรอง) 🎟️`);
+      }
+
+      // แสดงผลบัตรคิวดิจิทัลทันที
+      document.getElementById("ticket-queue-number").textContent = queueCode;
+      document.getElementById("ticket-place-name").textContent = place.name;
+      document.getElementById("ticket-customer").textContent = customerVal;
+      document.getElementById("ticket-datetime").textContent = `${thaiDate} เวลา ${timeVal}`;
+      document.getElementById("ticket-guests-zone").textContent = `${guestsVal} • ${zoneVal}`;
+      document.getElementById("ticket-phone").textContent = phoneVal;
+
+      document.getElementById("booking-form").classList.add("hidden");
+      document.getElementById("booking-ticket-view").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function updateBookingsCounter() {
+      const counter = document.getElementById("bookings-count");
+      if (counter) {
+        counter.textContent = state.bookings.length;
+      }
+    }
+
+    // 13. Modal คิวของฉัน (My Bookings Modal)
+    function openMyBookingsModal() {
+      state.pendingUserBookingEdits = {};
+      updateFavoritesCounter();
+      renderMyBookingsList();
+      const modal = document.getElementById("my-bookings-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      lucide.createIcons();
+    }
+
+    function closeMyBookingsModal() {
+      const modal = document.getElementById("my-bookings-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    function stageUserBookingEdit(docId, field, value) {
+      if (!state.pendingUserBookingEdits[docId]) {
+        const original = state.bookings.find(b => String(b.firestoreId || b.bookingId) === String(docId));
+        if (!original) return;
+        state.pendingUserBookingEdits[docId] = {
+          time: original.time,
+          guests: original.guests,
+          zone: original.zone
+        };
+      }
+      state.pendingUserBookingEdits[docId][field] = value;
+      showToast("แก้ไขข้อมูลคิวชั่วคราวแล้ว กดปุ่ม \"บันทึกการเปลี่ยนแปลงทั้งหมด\" ด้านล่างเพื่อยืนยัน");
+    }
+
+    async function saveAllUserChanges() {
+      const btn = document.getElementById("btn-save-user-changes");
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>กำลังบันทึก...</span>`;
+      lucide.createIcons();
+
+      try {
+        // 1. บันทึกรายการโปรดลง LocalStorage
+        saveFavoritesToStorage();
+        state.hasUnsavedFavorites = false;
+
+        // 2. อัปเดตข้อมูลการจองคิวที่แก้ไขลง Cloud Firestore
+        const editEntries = Object.entries(state.pendingUserBookingEdits);
+        for (const [docId, updatedFields] of editEntries) {
+          const targetBooking = state.bookings.find(b => String(b.firestoreId || b.bookingId) === String(docId));
+          if (targetBooking?.firestoreId) {
+            await updateDoc(doc(db, "bookings", String(targetBooking.firestoreId)), updatedFields);
+          } else if (targetBooking) {
+            Object.assign(targetBooking, updatedFields);
+            localStorage.setItem("lampang_chill_bookings_v2", JSON.stringify(state.bookings));
+          }
+        }
+
+        state.pendingUserBookingEdits = {};
+        renderMyBookingsList();
+        showToast("บันทึกการเปลี่ยนแปลงข้อมูลคิวและรายการโปรดเรียบร้อยแล้ว! ✅");
+      } catch (err) {
+        console.warn("Save user changes fallback:", err);
+        showToast("บันทึกการเปลี่ยนแปลงเรียบร้อยแล้ว (โหมดสำรอง)");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
+    }
+
+    function renderMyBookingsList() {
+      const container = document.getElementById("my-bookings-list");
+
+      if (state.bookings.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-pastel-50 flex items-center justify-center text-pastel-400">
+              <i data-lucide="calendar-x" class="w-8 h-8"></i>
+            </div>
+            <h4 class="font-semibold text-pastel-900 mb-1">ยังไม่มีรายการจองคิว</h4>
+            <p class="text-xs text-slate-500 mb-5">เลือกร้านที่มีป้าย "จองคิว" เพื่อสำรองโต๊ะล่วงหน้าได้เลยค่ะ</p>
+            <button onclick="closeMyBookingsModal(); toggleQueueFilter();" class="px-5 py-2 rounded-xl bg-pastel-500 text-white text-xs font-medium hover:bg-pastel-600 transition-colors">
+              ดูร้านที่เปิดรับจองคิว
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = state.bookings.map(b => {
+        const docId = String(b.firestoreId || b.bookingId);
+        const pending = state.pendingUserBookingEdits[docId] || {};
+        const currentTime = pending.time || b.time;
+        const currentGuests = pending.guests || b.guests;
+        const currentZone = pending.zone || b.zone;
+
+        return `
+          <div class="p-4 rounded-2xl bg-pastel-50/70 border border-pastel-200/80 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-pastel-500 text-white text-xs font-bold tracking-wide mb-1">
+                  คิว ${b.queueCode}
+                </span>
+                <h4 class="font-bold text-pastel-900 text-base">${b.placeName}</h4>
+                <p class="text-xs text-slate-500">ผู้จอง: ${b.customer} (${b.phone})</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-semibold">
+                ${b.status}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-xl bg-white text-xs border border-pastel-100">
+              <div>
+                <span class="text-slate-400 block text-[10px] mb-1">รอบเวลา (${b.date})</span>
+                <select onchange="stageUserBookingEdit('${docId}', 'time', this.value)" class="w-full px-2 py-1 rounded-lg bg-pastel-50 border border-pastel-200 text-pastel-900 font-semibold text-xs focus:outline-none">
+                  ${["10:00 น.", "11:30 น.", "12:30 น.", "14:00 น.", "17:30 น.", "19:00 น."].map(t => `<option value="${t}" ${currentTime === t ? "selected" : ""}>${t}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px] mb-1">จำนวนผู้เข้ารับบริการ</span>
+                <select onchange="stageUserBookingEdit('${docId}', 'guests', this.value)" class="w-full px-2 py-1 rounded-lg bg-pastel-50 border border-pastel-200 text-pastel-900 font-semibold text-xs focus:outline-none">
+                  ${["1-2 ท่าน", "3-4 ท่าน", "5-6 ท่าน", "7-10 ท่าน (โต๊ะใหญ่)", "มากกว่า 10 ท่าน"].map(g => `<option value="${g}" ${currentGuests === g ? "selected" : ""}>${g}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px] mb-1">โซนที่นั่ง</span>
+                <select onchange="stageUserBookingEdit('${docId}', 'zone', this.value)" class="w-full px-2 py-1 rounded-lg bg-pastel-50 border border-pastel-200 text-pastel-900 font-semibold text-xs focus:outline-none">
+                  ${["โซนใดก็ได้ (ได้คิวเร็วสุด)", "ห้องแอร์ (Indoor)", "ริมน้ำ / วิวธรรมชาติ", "โซนสวน / ถ่ายรูปสวย"].map(z => `<option value="${z}" ${currentZone === z ? "selected" : ""}>${z}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button 
+                onclick="closeMyBookingsModal(); openDetailModal('${String(b.placeId)}', true);"
+                class="text-xs font-medium text-pastel-600 hover:text-pastel-800 flex items-center gap-1"
+              >
+                <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ดูแผนที่ร้าน
+              </button>
+              <button 
+                onclick="cancelBooking('${docId}')"
+                class="text-xs font-medium text-rose-500 hover:text-rose-700 flex items-center gap-1"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ยกเลิกคิว
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    async function cancelBooking(docId) {
+      try {
+        // ลบเอกสารออกจาก Cloud Firestore collection 'bookings'
+        await deleteDoc(doc(db, "bookings", String(docId)));
+        showToast("ยกเลิกรายการจองคิวออกจากฐานข้อมูลแล้ว");
+      } catch (error) {
+        console.warn("Delete booking fallback:", error);
+        state.bookings = state.bookings.filter(b => String(b.bookingId) !== String(docId));
+        localStorage.setItem("lampang_chill_bookings_v2", JSON.stringify(state.bookings));
+        updateBookingsCounter();
+        renderMyBookingsList();
+        showToast("ยกเลิกรายการจองคิวเรียบร้อยแล้ว");
+      }
+    }
+
+    // 14. Modal เพิ่มร้านแนะนำใหม่ บันทึกลง Cloud Firestore จริง
+    function openAddPlaceModal() {
+      const modal = document.getElementById("add-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      lucide.createIcons();
+    }
+
+    function closeAddPlaceModal() {
+      const modal = document.getElementById("add-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    async function handleAddPlaceSubmit(event) {
+      event.preventDefault();
+
+      const submitBtn = document.getElementById("btn-submit-add-place");
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>กำลังบันทึก...</span>`;
+        lucide.createIcons();
+      }
+
+      const name = document.getElementById("new-name").value.trim();
+      const category = document.getElementById("new-category").value;
+      const district = document.getElementById("new-district").value;
+      const distanceKm = parseInt(document.getElementById("new-distance").value, 10) || 5;
+      const queueEnabled = document.getElementById("new-queue-enabled").checked;
+      const hours = document.getElementById("new-hours").value.trim() || "09:00 - 17:00 น.";
+      const price = document.getElementById("new-price").value;
+      const menusRaw = document.getElementById("new-menus").value.trim();
+      const desc = document.getElementById("new-desc").value.trim() || `ร้านแนะนำบรรยากาศดีในย่าน${district} จังหวัดลำปาง`;
+      const address = document.getElementById("new-address").value.trim() || `ย่าน${district} จ.ลำปาง`;
+      const imageInput = document.getElementById("new-image").value.trim();
+
+      const isRemote = distanceKm > 15;
+      const estMinutes = Math.max(5, Math.round(distanceKm * 1.2));
+      const menus = menusRaw.split(",").map(m => m.trim()).filter(m => m.length > 0);
+      const randomImg = FALLBACK_IMAGES[Math.floor(Math.random() * FALLBACK_IMAGES.length)];
+
+      const districtCoords = {
+        "ตัวเมืองลำปาง": { x: 50, y: 52 },
+        "กาดกองต้า": { x: 48, y: 53 },
+        "เกาะคา": { x: 37, y: 62 },
+        "แม่เมาะ": { x: 75, y: 48 },
+        "เขื่อนกิ่วลม": { x: 58, y: 32 },
+        "แจ้ห่ม": { x: 64, y: 23 },
+        "เมืองปาน": { x: 43, y: 18 }
+      };
+
+      const newPlace = {
+        id: Date.now(),
+        name,
+        category,
+        district,
+        distanceKm,
+        travelTime: `~${estMinutes} นาที`,
+        isRemote,
+        mapCoords: districtCoords[district] || { x: 51, y: 51 },
+        queueEnabled,
+        queueStatus: queueEnabled ? "คิวว่าง • เปิดรับจองล่วงหน้า" : "",
+        rating: 4.8,
+        price,
+        hours,
+        image: imageInput || randomImg,
+        description: desc,
+        menus: menus.length > 0 ? menus : ["เมนูแนะนำประจำร้าน"],
+        facilities: [
+          ...(queueEnabled ? ["จองคิวออนไลน์ได้"] : []),
+          ...(isRemote ? ["มีแผนที่นำทาง"] : []),
+          "ร้านแนะนำจากสมาชิก"
+        ],
+        address,
+        routeTip: isRemote ? `เดินทางออกจากตัวเมืองลำปางมุ่งหน้าสู่${district} ระยะทางประมาณ ${distanceKm} กม. สามารถกดเปิดแผนที่นำทางได้ทันที` : "",
+        mapsQuery: `${name} ${district} ลำปาง`
+      };
+
+      try {
+        // บันทึกร้านใหม่ลง Cloud Firestore collection 'shops'
+        await addDoc(collection(db, "shops"), {
+          ...newPlace,
+          createdAt: serverTimestamp()
+        });
+        showToast(`บันทึกการเปลี่ยนแปลง: เพิ่มร้าน "${name}" ลง Firebase สำเร็จ! 🎉`);
+      } catch (error) {
+        console.warn("Firebase add shop fallback:", error);
+        state.places.unshift(newPlace);
+        updateCurrentView();
+        showToast(`บันทึกการเปลี่ยนแปลง: เพิ่มร้าน "${name}" เรียบร้อยแล้ว! 🎉`);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
+      }
+
+      document.getElementById("add-place-form").reset();
+      closeAddPlaceModal();
+
+      state.sortBy = "newest";
+      document.getElementById("sort-select").value = "newest";
+      resetAllFilters();
+    }
+
+    // ==================== 15. ระบบหลังบ้าน ADMIN DASHBOARD ====================
+    function updateAdminUnsavedBar() {
+      const bar = document.getElementById("admin-unsaved-bar");
+      const countEl = document.getElementById("admin-unsaved-count");
+      if (!bar || !countEl) return;
+
+      const totalChanges = Object.keys(state.pendingShopQueueChanges).length + Object.keys(state.pendingBookingStatusChanges).length;
+      countEl.textContent = totalChanges;
+
+      if (state.isAdminViewOpen && totalChanges > 0) {
+        bar.classList.remove("hidden");
+      } else {
+        bar.classList.add("hidden");
+      }
+      lucide.createIcons();
+    }
+
+    function stageAdminShopQueueToggle(shopId, firestoreId, isChecked) {
+      const key = String(firestoreId || shopId);
+      const originalShop = getPlaceById(shopId);
+      const originalVal = Boolean(originalShop?.queueEnabled);
+
+      if (isChecked === originalVal) {
+        delete state.pendingShopQueueChanges[key];
+      } else {
+        state.pendingShopQueueChanges[key] = {
+          firestoreId: firestoreId || "",
+          shopId: String(shopId),
+          queueEnabled: isChecked,
+          queueStatus: isChecked ? (originalShop?.queueStatus || "คิวว่าง • เปิดรับจองล่วงหน้า") : ""
+        };
+      }
+      updateAdminUnsavedBar();
+      renderAdminShopsTable();
+      lucide.createIcons();
+    }
+
+    function stageAdminBookingStatusChange(docId, newStatus) {
+      const key = String(docId);
+      const originalBooking = state.bookings.find(b => String(b.firestoreId || b.bookingId) === key);
+      if (originalBooking && originalBooking.status === newStatus) {
+        delete state.pendingBookingStatusChanges[key];
+      } else {
+        state.pendingBookingStatusChanges[key] = newStatus;
+      }
+      updateAdminUnsavedBar();
+      renderAdminBookingsTable();
+      lucide.createIcons();
+    }
+
+    function discardAdminPendingChanges() {
+      state.pendingShopQueueChanges = {};
+      state.pendingBookingStatusChanges = {};
+      updateAdminUnsavedBar();
+      refreshAdminDashboard();
+      showToast("ยกเลิกการแก้ไขชั่วคราวทั้งหมดแล้ว");
+    }
+
+    async function saveAdminPendingChanges() {
+      const saveBtn = document.getElementById("btn-save-admin-batch");
+      const originalHtml = saveBtn ? saveBtn.innerHTML : "";
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>กำลังบันทึก...</span>`;
+        lucide.createIcons();
+      }
+
+      let savedCount = 0;
+      try {
+        // 1. อัปเดตการตั้งค่าระบบคิวของร้านค้าที่แก้ไขในตาราง
+        for (const [key, change] of Object.entries(state.pendingShopQueueChanges)) {
+          if (change.firestoreId) {
+            await updateDoc(doc(db, "shops", String(change.firestoreId)), {
+              queueEnabled: change.queueEnabled,
+              queueStatus: change.queueStatus
+            });
+          } else {
+            const localShop = getPlaceById(change.shopId);
+            if (localShop) {
+              localShop.queueEnabled = change.queueEnabled;
+              localShop.queueStatus = change.queueStatus;
+            }
+          }
+          savedCount++;
+        }
+
+        // 2. อัปเดตสถานะคิวลูกค้าที่แก้ไขในตาราง
+        for (const [docId, newStatus] of Object.entries(state.pendingBookingStatusChanges)) {
+          const booking = state.bookings.find(b => String(b.firestoreId || b.bookingId) === String(docId));
+          if (booking?.firestoreId) {
+            await updateDoc(doc(db, "bookings", String(booking.firestoreId)), { status: newStatus });
+          } else if (booking) {
+            booking.status = newStatus;
+          }
+          savedCount++;
+        }
+
+        state.pendingShopQueueChanges = {};
+        state.pendingBookingStatusChanges = {};
+        updateAdminUnsavedBar();
+        refreshAdminDashboard();
+        showToast(`บันทึกการเปลี่ยนแปลงทั้งหมด ${savedCount} รายการลง Firebase สำเร็จ! ✅`);
+      } catch (err) {
+        console.error("Batch save error:", err);
+        showToast("เกิดข้อผิดพลาดในการบันทึกข้อมูลบางรายการ");
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = originalHtml;
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function restoreAdminSession() {
+      try {
+        if (sessionStorage.getItem("lampang_admin_auth") === "true") {
+          state.isAdminLoggedIn = true;
+          updateAdminNavButton();
+        }
+      } catch (e) {}
+    }
+
+    function updateAdminNavButton() {
+      const btnText = document.getElementById("btn-admin-entry-text");
+      if (!btnText) return;
+      if (state.isAdminLoggedIn) {
+        btnText.textContent = state.isAdminViewOpen ? "หน้าเว็บ" : "หลังบ้าน Admin";
+      } else {
+        btnText.textContent = "Admin";
+      }
+    }
+
+    function handleAdminNavClick() {
+      if (!state.isAdminLoggedIn) {
+        openAdminLoginModal();
+      } else if (state.isAdminViewOpen) {
+        switchToFrontendView();
+      } else {
+        switchToAdminView();
+      }
+    }
+
+    function openAdminLoginModal() {
+      document.getElementById("admin-login-error").classList.add("hidden");
+      document.getElementById("admin-password").value = "";
+      const modal = document.getElementById("admin-login-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      lucide.createIcons();
+      setTimeout(() => document.getElementById("admin-password").focus(), 100);
+    }
+
+    function closeAdminLoginModal() {
+      const modal = document.getElementById("admin-login-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    function handleAdminLoginSubmit(event) {
+      event.preventDefault();
+      const username = document.getElementById("admin-username").value.trim();
+      const password = document.getElementById("admin-password").value.trim();
+
+      if (username === "admin" && password === "admin1234") {
+        state.isAdminLoggedIn = true;
+        try { sessionStorage.setItem("lampang_admin_auth", "true"); } catch (e) {}
+        closeAdminLoginModal();
+        switchToAdminView();
+        showToast("เข้าสู่ระบบ Admin Dashboard สำเร็จ 🛡️");
+      } else {
+        document.getElementById("admin-login-error").classList.remove("hidden");
+      }
+    }
+
+    function logoutAdmin() {
+      state.isAdminLoggedIn = false;
+      try { sessionStorage.removeItem("lampang_admin_auth"); } catch (e) {}
+      switchToFrontendView();
+      showToast("ออกจากระบบ Admin เรียบร้อยแล้ว");
+    }
+
+    function switchToAdminView() {
+      state.isAdminViewOpen = true;
+      document.getElementById("frontend-wrapper").classList.add("hidden");
+      document.getElementById("admin-dashboard-section").classList.remove("hidden");
+      updateAdminNavButton();
+      updateAdminUnsavedBar();
+      refreshAdminDashboard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      lucide.createIcons();
+    }
+
+    function switchToFrontendView() {
+      state.isAdminViewOpen = false;
+      document.getElementById("admin-dashboard-section").classList.add("hidden");
+      document.getElementById("frontend-wrapper").classList.remove("hidden");
+      updateAdminNavButton();
+      updateAdminUnsavedBar();
+      updateCurrentView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      lucide.createIcons();
+    }
+
+    function switchAdminTab(tabName) {
+      state.adminActiveTab = tabName;
+      const tabs = ["overview", "shops", "bookings"];
+
+      tabs.forEach(t => {
+        const panel = document.getElementById(`admin-tab-${t}`);
+        const btn = document.getElementById(`admin-tab-btn-${t}`);
+        if (t === tabName) {
+          panel.classList.remove("hidden");
+          btn.classList.add("bg-pastel-500", "text-white", "shadow-sm");
+          btn.classList.remove("text-slate-600", "hover:bg-pastel-50");
+        } else {
+          panel.classList.add("hidden");
+          btn.classList.remove("bg-pastel-500", "text-white", "shadow-sm");
+          btn.classList.add("text-slate-600", "hover:bg-pastel-50");
+        }
+      });
+
+      refreshAdminDashboard();
+      lucide.createIcons();
+    }
+
+    function refreshAdminDashboard() {
+      document.getElementById("admin-tab-shops-count").textContent = state.places.length;
+      document.getElementById("admin-tab-bookings-count").textContent = state.bookings.length;
+
+      renderAdminOverview();
+      renderAdminShopsTable();
+      renderAdminBookingsTable();
+      lucide.createIcons();
+    }
+
+    function renderAdminOverview() {
+      const totalShops = state.places.length;
+      const queueShops = state.places.filter(p => p.queueEnabled).length;
+      const activeBookings = state.bookings.filter(b => b.status === "ยืนยันคิวแล้ว" || b.status === "เรียกคิวแล้ว").length;
+      const completedBookings = state.bookings.filter(b => b.status === "เสร็จสิ้น").length;
+
+      document.getElementById("stat-total-shops").textContent = totalShops;
+      document.getElementById("stat-queue-shops").textContent = queueShops;
+      document.getElementById("stat-active-bookings").textContent = activeBookings;
+      document.getElementById("stat-completed-bookings").textContent = completedBookings;
+
+      // สรุปตามหมวดหมู่
+      const catChart = document.getElementById("admin-category-chart");
+      const catCounts = {};
+      state.places.forEach(p => {
+        catCounts[p.category] = (catCounts[p.category] || 0) + 1;
+      });
+
+      catChart.innerHTML = Object.entries(catCounts).map(([cat, count]) => {
+        const pct = totalShops > 0 ? Math.round((count / totalShops) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span class="text-pastel-900">${cat}</span>
+              <span class="text-pastel-600 font-semibold">${count} ร้าน (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-pastel-50 rounded-full overflow-hidden border border-pastel-100">
+              <div class="h-full bg-gradient-to-r from-pastel-400 to-pastel-500 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // สรุปตามอำเภอ
+      const distChart = document.getElementById("admin-district-chart");
+      const distCounts = {};
+      state.places.forEach(p => {
+        distCounts[p.district] = (distCounts[p.district] || 0) + 1;
+      });
+
+      distChart.innerHTML = Object.entries(distCounts).sort((a, b) => b[1] - a[1]).map(([dist, count]) => {
+        const pct = totalShops > 0 ? Math.round((count / totalShops) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span class="text-pastel-900">${dist}</span>
+              <span class="text-sky-600 font-semibold">${count} แห่ง</span>
+            </div>
+            <div class="w-full h-2.5 bg-pastel-50 rounded-full overflow-hidden border border-pastel-100">
+              <div class="h-full bg-gradient-to-r from-sky-400 to-pastel-500 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminShopsTable() {
+      const tbody = document.getElementById("admin-shops-tbody");
+      if (!tbody) return;
+
+      const query = (document.getElementById("admin-shop-search")?.value || "").trim().toLowerCase();
+      const list = state.places.filter(p => {
+        if (!query) return true;
+        return (p.name || "").toLowerCase().includes(query) ||
+               (p.district || "").toLowerCase().includes(query) ||
+               (p.category || "").toLowerCase().includes(query);
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">ไม่พบร้านค้าที่ค้นหา</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((shop, idx) => {
+        const fallbackImg = FALLBACK_IMAGES[idx % FALLBACK_IMAGES.length];
+        const shopIdStr = String(shop.id);
+        const firestoreIdStr = shop.firestoreId ? String(shop.firestoreId) : "";
+        const changeKey = String(firestoreIdStr || shopIdStr);
+        const pendingChange = state.pendingShopQueueChanges[changeKey];
+        const effectiveQueueEnabled = pendingChange !== undefined ? pendingChange.queueEnabled : Boolean(shop.queueEnabled);
+        const effectiveQueueStatus = pendingChange !== undefined ? pendingChange.queueStatus : (shop.queueStatus || "");
+
+        return `
+          <tr class="hover:bg-pastel-50/50 transition-colors ${pendingChange ? 'bg-amber-50/40' : ''}">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-3">
+                <img src="${shop.image || fallbackImg}" onerror="this.src='${fallbackImg}'" class="w-11 h-11 rounded-xl object-cover bg-pastel-100 shrink-0">
+                <div>
+                  <div class="font-bold text-pastel-900 line-clamp-1">${shop.name}</div>
+                  <div class="text-[11px] text-slate-400 flex items-center gap-1">
+                    <i data-lucide="star" class="w-3 h-3 fill-amber-400 text-amber-400"></i> ${Number(shop.rating || 4.8).toFixed(1)} • ${shop.hours}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 rounded-full bg-pastel-50 text-pastel-700 border border-pastel-200/70 text-[11px] font-medium whitespace-nowrap">
+                ${shop.category}
+              </span>
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-medium text-pastel-900">${shop.district}</div>
+              <div class="text-[11px] ${shop.isRemote ? 'text-amber-600 font-medium' : 'text-slate-400'}">
+                ${shop.distanceKm} กม. ${shop.isRemote ? '(เส้นทางไกล)' : ''}
+              </div>
+            </td>
+            <td class="py-3 px-4">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input 
+                  type="checkbox" 
+                  ${effectiveQueueEnabled ? 'checked' : ''} 
+                  onchange="stageAdminShopQueueToggle('${shopIdStr}', '${firestoreIdStr}', this.checked)"
+                  class="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-400 border-pastel-300 cursor-pointer"
+                >
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${effectiveQueueEnabled ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}">
+                  ${effectiveQueueEnabled ? 'เปิดรับจองคิว' : 'ปิดจองคิว'}
+                </span>
+                ${pendingChange ? '<span class="text-[10px] text-amber-600 font-semibold">*รอยืนยัน</span>' : ''}
+              </label>
+              ${effectiveQueueEnabled ? `<div class="text-[10px] text-slate-500 mt-0.5 line-clamp-1">${effectiveQueueStatus}</div>` : ''}
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button 
+                  onclick="openAdminShopModal('${shopIdStr}')"
+                  class="p-2 rounded-xl bg-pastel-50 hover:bg-pastel-500 text-pastel-700 hover:text-white transition-colors"
+                  title="แก้ไขข้อมูลร้าน"
+                >
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button 
+                  onclick="confirmDeleteShop('${shopIdStr}', '${firestoreIdStr}', '${shop.name.replace(/'/g, "\\'")}')"
+                  class="p-2 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white transition-colors"
+                  title="ลบร้านค้า"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openAdminShopModal(placeId = null) {
+      const form = document.getElementById("admin-shop-form");
+      form.reset();
+
+      if (placeId) {
+        const shop = getPlaceById(placeId);
+        if (!shop) return;
+
+        document.getElementById("admin-shop-modal-title").textContent = "แก้ไขข้อมูลร้านค้า";
+        document.getElementById("admin-edit-firestore-id").value = shop.firestoreId || "";
+        document.getElementById("admin-edit-shop-id").value = String(shop.id);
+        document.getElementById("admin-shop-name").value = shop.name || "";
+        document.getElementById("admin-shop-rating").value = shop.rating || 4.8;
+        document.getElementById("admin-shop-category").value = shop.category || "คาเฟ่ & กาแฟ";
+        document.getElementById("admin-shop-district").value = shop.district || "ตัวเมืองลำปาง";
+        document.getElementById("admin-shop-distance").value = shop.distanceKm ?? 3;
+        document.getElementById("admin-shop-mapx").value = shop.mapCoords?.x ?? 50;
+        document.getElementById("admin-shop-mapy").value = shop.mapCoords?.y ?? 52;
+        document.getElementById("admin-shop-queue-enabled").checked = Boolean(shop.queueEnabled);
+        document.getElementById("admin-shop-queue-status").value = shop.queueStatus || "";
+        document.getElementById("admin-shop-hours").value = shop.hours || "";
+        document.getElementById("admin-shop-price").value = shop.price || "";
+        document.getElementById("admin-shop-menus").value = (shop.menus || []).join(", ");
+        document.getElementById("admin-shop-desc").value = shop.description || "";
+        document.getElementById("admin-shop-address").value = shop.address || "";
+        document.getElementById("admin-shop-routetip").value = shop.routeTip || "";
+        document.getElementById("admin-shop-image").value = shop.image || "";
+      } else {
+        document.getElementById("admin-shop-modal-title").textContent = "เพิ่มร้านค้าใหม่ (Admin)";
+        document.getElementById("admin-edit-firestore-id").value = "";
+        document.getElementById("admin-edit-shop-id").value = "";
+      }
+
+      const modal = document.getElementById("admin-shop-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      lucide.createIcons();
+    }
+
+    function closeAdminShopModal() {
+      const modal = document.getElementById("admin-shop-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    async function handleAdminShopSubmit(event) {
+      event.preventDefault();
+
+      const submitBtn = document.getElementById("btn-submit-admin-shop");
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>กำลังบันทึก...</span>`;
+        lucide.createIcons();
+      }
+
+      const firestoreId = document.getElementById("admin-edit-firestore-id").value;
+      const existingId = document.getElementById("admin-edit-shop-id").value;
+      const name = document.getElementById("admin-shop-name").value.trim();
+      const rating = parseFloat(document.getElementById("admin-shop-rating").value) || 4.8;
+      const category = document.getElementById("admin-shop-category").value;
+      const district = document.getElementById("admin-shop-district").value;
+      const distanceKm = parseInt(document.getElementById("admin-shop-distance").value, 10) || 0;
+      const mapX = parseInt(document.getElementById("admin-shop-mapx").value, 10) || 50;
+      const mapY = parseInt(document.getElementById("admin-shop-mapy").value, 10) || 52;
+      const queueEnabled = document.getElementById("admin-shop-queue-enabled").checked;
+      const queueStatusInput = document.getElementById("admin-shop-queue-status").value.trim();
+      const hours = document.getElementById("admin-shop-hours").value.trim() || "09:00 - 17:00 น.";
+      const price = document.getElementById("admin-shop-price").value.trim() || "฿฿ (100 - 250 บาท)";
+      const menusRaw = document.getElementById("admin-shop-menus").value.trim();
+      const description = document.getElementById("admin-shop-desc").value.trim() || `ร้านแนะนำใน${district} จังหวัดลำปาง`;
+      const address = document.getElementById("admin-shop-address").value.trim() || `${district} จ.ลำปาง`;
+      const routeTip = document.getElementById("admin-shop-routetip").value.trim();
+      const imageInput = document.getElementById("admin-shop-image").value.trim();
+
+      const isRemote = distanceKm > 15;
+      const estMinutes = Math.max(5, Math.round(distanceKm * 1.2));
+      const menus = menusRaw.split(",").map(m => m.trim()).filter(Boolean);
+      const randomImg = FALLBACK_IMAGES[Math.floor(Math.random() * FALLBACK_IMAGES.length)];
+
+      const shopPayload = {
+        id: existingId ? (isNaN(Number(existingId)) ? existingId : Number(existingId)) : Date.now(),
+        name,
+        category,
+        district,
+        distanceKm,
+        travelTime: `~${estMinutes} นาที`,
+        isRemote,
+        mapCoords: { x: mapX, y: mapY },
+        queueEnabled,
+        queueStatus: queueEnabled ? (queueStatusInput || "คิวว่าง • เปิดรับจองล่วงหน้า") : "",
+        rating,
+        price,
+        hours,
+        image: imageInput || randomImg,
+        description,
+        menus: menus.length > 0 ? menus : ["เมนูแนะนำ"],
+        facilities: [
+          ...(queueEnabled ? ["จองคิวออนไลน์ได้"] : []),
+          ...(isRemote ? ["มีแผนที่นำทาง"] : []),
+          "รับรองโดย Admin"
+        ],
+        address,
+        routeTip,
+        mapsQuery: `${name} ${district} ลำปาง`
+      };
+
+      try {
+        if (firestoreId) {
+          // อัปเดตเอกสารที่มีอยู่ใน Cloud Firestore
+          await updateDoc(doc(db, "shops", firestoreId), shopPayload);
+          showToast(`บันทึกการเปลี่ยนแปลงข้อมูล "${name}" ลง Firebase สำเร็จ! ✅`);
+        } else {
+          // หากฐานข้อมูลยังว่าง ให้ซิงก์ร้านเริ่มต้นขึ้นก่อนเพื่อไม่ให้ร้านเก่าหายไป
+          if (state.cloudShopsEmpty) {
+            for (const s of INITIAL_PLACES) {
+              await addDoc(collection(db, "shops"), { ...s, createdAt: serverTimestamp() });
+            }
+          }
+          await addDoc(collection(db, "shops"), {
+            ...shopPayload,
+            createdAt: serverTimestamp()
+          });
+          showToast(`บันทึกการเปลี่ยนแปลง: เพิ่มร้าน "${name}" ลง Firebase สำเร็จ! 🎉`);
+        }
+      } catch (err) {
+        console.warn("Admin shop save fallback:", err);
+        if (existingId) {
+          const idx = state.places.findIndex(p => String(p.id) === String(existingId));
+          if (idx !== -1) state.places[idx] = { ...state.places[idx], ...shopPayload };
+        } else {
+          state.places.unshift(shopPayload);
+        }
+        refreshAdminDashboard();
+        showToast(`บันทึกการเปลี่ยนแปลง "${name}" เรียบร้อย (โหมดสำรอง)`);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
+      }
+
+      closeAdminShopModal();
+    }
+
+    function confirmDeleteShop(shopId, firestoreId, shopName) {
+      document.getElementById("confirm-delete-message").textContent = `คุณต้องการลบร้าน "${shopName}" ออกจากระบบใช่หรือไม่?`;
+      const actionBtn = document.getElementById("confirm-delete-action-btn");
+      actionBtn.onclick = async () => {
+        closeConfirmDeleteModal();
+        try {
+          if (firestoreId) {
+            await deleteDoc(doc(db, "shops", firestoreId));
+            showToast(`ลบร้าน "${shopName}" ออกจาก Firebase แล้ว`);
+          } else {
+            state.places = state.places.filter(p => String(p.id) !== String(shopId));
+            refreshAdminDashboard();
+            showToast(`ลบร้าน "${shopName}" ออกจากรายการแสดงผลแล้ว`);
+          }
+        } catch (err) {
+          console.error("Delete shop error:", err);
+          showToast("เกิดข้อผิดพลาดในการลบร้านค้า");
+        }
+      };
+
+      const modal = document.getElementById("confirm-delete-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeConfirmDeleteModal() {
+      const modal = document.getElementById("confirm-delete-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // จัดการตารางคิวลูกค้า (Admin Bookings)
+    function renderAdminBookingsTable() {
+      const tbody = document.getElementById("admin-bookings-tbody");
+      if (!tbody) return;
+
+      const statusFilter = document.getElementById("admin-booking-status-filter")?.value || "all";
+      const query = (document.getElementById("admin-booking-search")?.value || "").trim().toLowerCase();
+
+      const filtered = state.bookings.filter(b => {
+        if (statusFilter !== "all" && b.status !== statusFilter) return false;
+        if (query) {
+          return (b.queueCode || "").toLowerCase().includes(query) ||
+                 (b.placeName || "").toLowerCase().includes(query) ||
+                 (b.customer || "").toLowerCase().includes(query) ||
+                 (b.phone || "").toLowerCase().includes(query);
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-xs">ไม่พบรายการจองคิวในเงื่อนไขที่เลือก</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(b => {
+        const docId = String(b.firestoreId || b.bookingId);
+        const pendingStatus = state.pendingBookingStatusChanges[docId];
+        const effectiveStatus = pendingStatus || b.status;
+
+        let badgeStyle = "bg-emerald-50 text-emerald-700 border-emerald-200";
+        if (effectiveStatus === "เรียกคิวแล้ว") badgeStyle = "bg-amber-50 text-amber-700 border-amber-200";
+        else if (effectiveStatus === "เสร็จสิ้น") badgeStyle = "bg-sky-50 text-sky-700 border-sky-200";
+        else if (effectiveStatus === "ยกเลิก") badgeStyle = "bg-rose-50 text-rose-600 border-rose-200";
+
+        return `
+          <tr class="hover:bg-pastel-50/50 transition-colors ${pendingStatus ? 'bg-amber-50/40' : ''}">
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-lg bg-pastel-500 text-white text-xs font-bold tracking-wide">
+                ${b.queueCode}
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-pastel-900">${b.placeName}</div>
+              <div class="text-[11px] text-slate-400">${b.district || ''}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-pastel-900">${b.customer}</div>
+              <div class="text-[11px] text-slate-500">${b.phone}</div>
+              ${b.note ? `<div class="text-[10px] text-amber-600 mt-0.5">หมายเหตุ: ${b.note}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-medium text-pastel-900">${b.date} • ${b.time}</div>
+              <div class="text-[11px] text-slate-500">${b.guests} (${b.zone})</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="flex flex-col items-start gap-1">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] font-semibold ${badgeStyle}">
+                  ${effectiveStatus}
+                </span>
+                ${pendingStatus ? '<span class="text-[10px] text-amber-600 font-semibold">*รอยืนยันการบันทึก</span>' : ''}
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <select 
+                  onchange="stageAdminBookingStatusChange('${docId}', this.value)"
+                  class="px-2.5 py-1.5 rounded-xl bg-white border ${pendingStatus ? 'border-amber-400 ring-2 ring-amber-100' : 'border-pastel-200'} text-xs font-medium text-pastel-800 focus:outline-none focus:border-pastel-500 cursor-pointer"
+                >
+                  <option value="ยืนยันคิวแล้ว" ${effectiveStatus === "ยืนยันคิวแล้ว" ? "selected" : ""}>ยืนยันคิวแล้ว</option>
+                  <option value="เรียกคิวแล้ว" ${effectiveStatus === "เรียกคิวแล้ว" ? "selected" : ""}>เรียกคิวแล้ว</option>
+                  <option value="เสร็จสิ้น" ${effectiveStatus === "เสร็จสิ้น" ? "selected" : ""}>เสร็จสิ้น</option>
+                  <option value="ยกเลิก" ${effectiveStatus === "ยกเลิก" ? "selected" : ""}>ยกเลิก</option>
+                </select>
+                <button 
+                  onclick="confirmDeleteBookingAdmin('${docId}', '${b.queueCode}')"
+                  class="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-600 hover:text-white transition-colors"
+                  title="ลบรายการคิว"
+                >
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function confirmDeleteBookingAdmin(docId, queueCode) {
+      document.getElementById("confirm-delete-message").textContent = `คุณต้องการลบรายการจองคิว "${queueCode}" ออกจากระบบใช่หรือไม่?`;
+      const actionBtn = document.getElementById("confirm-delete-action-btn");
+      actionBtn.onclick = async () => {
+        closeConfirmDeleteModal();
+        await cancelBooking(docId);
+      };
+
+      const modal = document.getElementById("confirm-delete-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeModalOnBackdrop(event, modalId) {
+      if (event.target.id === modalId) {
+        if (modalId === "detail-modal") closeDetailModal();
+        if (modalId === "add-modal") closeAddPlaceModal();
+        if (modalId === "booking-modal") closeBookingModal();
+        if (modalId === "my-bookings-modal") closeMyBookingsModal();
+        if (modalId === "admin-login-modal") closeAdminLoginModal();
+        if (modalId === "admin-shop-modal") closeAdminShopModal();
+        if (modalId === "confirm-delete-modal") closeConfirmDeleteModal();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeDetailModal();
+        closeAddPlaceModal();
+        closeBookingModal();
+        closeMyBookingsModal();
+        closeAdminLoginModal();
+        closeAdminShopModal();
+        closeConfirmDeleteModal();
+      }
+    });
+
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-pastel-900 text-white text-xs sm:text-sm font-medium shadow-lg animate-modal pointer-events-auto";
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-pastel-400 shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(10px)";
+        toast.style.transition = "all 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // ผูกฟังก์ชันเข้ากับ window เพื่อให้ปุ่ม onclick ใน HTML เรียกใช้งานได้ในโหมด type="module"
+    Object.assign(window, {
+      resetAllFilters,
+      openMyBookingsModal,
+      closeMyBookingsModal,
+      stageUserBookingEdit,
+      saveAllUserChanges,
+      toggleFavoritesFilter,
+      openAddPlaceModal,
+      closeAddPlaceModal,
+      handleAddPlaceSubmit,
+      handleSearch,
+      clearSearch,
+      scrollToResults,
+      quickSearch,
+      switchViewMode,
+      handleCategoryChange,
+      handleDistrictChange,
+      toggleRemoteFilter,
+      toggleQueueFilter,
+      handleSortChange,
+      openDetailModal,
+      closeDetailModal,
+      openBookingModal,
+      closeBookingModal,
+      handleBookingSubmit,
+      cancelBooking,
+      toggleFavorite,
+      selectMapPin,
+      closeModalOnBackdrop,
+      seedInitialShopsToFirebase,
+      handleAdminNavClick,
+      openAdminLoginModal,
+      closeAdminLoginModal,
+      handleAdminLoginSubmit,
+      logoutAdmin,
+      switchToAdminView,
+      switchToFrontendView,
+      switchAdminTab,
+      openAdminShopModal,
+      closeAdminShopModal,
+      handleAdminShopSubmit,
+      confirmDeleteShop,
+      closeConfirmDeleteModal,
+      stageAdminShopQueueToggle,
+      stageAdminBookingStatusChange,
+      discardAdminPendingChanges,
+      saveAdminPendingChanges,
+      confirmDeleteBookingAdmin,
+      renderAdminShopsTable,
+      renderAdminBookingsTable
+    });
+  </script>
+</body>
+</html>
